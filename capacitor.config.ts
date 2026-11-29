@@ -10,12 +10,6 @@ const config: CapacitorConfig = {
   webDir: 'dist/webar-matrices-binarias/browser',
   server: {
     androidScheme: 'https',
-    // allowNavigation permite cargar CDN de AR.js y A-Frame en el WebView
-    allowNavigation: [
-      'aframe.io',
-      'raw.githack.com',
-      'cdn.jsdelivr.net',
-    ],
   },
   android: {
     allowMixedContent: true,   // Solo APK de prueba; desactivar en producción (RA-PBI-17)

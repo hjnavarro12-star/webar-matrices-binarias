@@ -25,6 +25,7 @@ ar/
 | `ArViewComponent` | RA-PBI-03 | En revisión técnica; validación física y aceptación del PO pendientes |
 | `ArService` | RA-PBI-09 | Implementación técnica verificada; aceptación del PO pendiente |
 | `ScheduleOverlayComponent` | RA-PBI-10 | Implementación y prueba Serveo confirmadas; PO pendiente |
+| Estado y transición AR | RA-PBI-14 | Mensaje y fade de 180 ms verificados; prueba física y PO pendientes |
 
 ## Cómo empezar (RA-PBI-02)
 
@@ -39,12 +40,12 @@ ar/
 
 La estrategia implementada evita HTML dinámico interpolado y reduce la interferencia de Angular:
 
-- A-Frame 1.3.0 y AR.js 3.4.5 se cargan de forma ordenada en `src/index.html`, con SRI SHA-384 y `crossorigin="anonymous"`.
+- A-Frame 1.3.0, AR.js 3.4.5, la fuente Exo2Bold y `camera_para.dat` se empaquetan localmente en `src/assets/vendor/`, sin CDN ni SRI externo.
 - La escena y los marcadores se crean imperativamente dentro de `NgZone.runOutsideAngular`.
 - El componente usa `OnPush`, `ViewEncapsulation.None` y cambio de detección explícito al actualizar el estado.
 - El host, el video, el lienzo y el `body` se dimensionan al viewport; el renderizador usa alfa para mostrar la cámara detrás de las etiquetas.
 - Los eventos `camera-init`, `camera-error`, `markerFound` y `markerLost` actualizan un banner accesible en español UTF-8 con tildes.
-- Las etiquetas AR usan `Salon` sin diacríticos por compatibilidad de la fuente; se centran sobre el marcador con rotación de −30° y escala 1.4 para evitar inclinar la cámara.
+- Las etiquetas AR usan `Salon` sin diacríticos por compatibilidad de la fuente; se centran sobre el marcador con rotación de −30°, fuente Exo2Bold, escala 1.8 y contorno negro al 35 % y escala 1.9 para evitar inclinar la cámara y mejorar el contraste.
 - La detección procesa 640×480 a 20 FPS, solicita cámara 1280×960, usa confianza 0.75 y confirma eventos durante 120 ms para reducir falsos positivos.
 - El renderizador limita el canvas a 720×1280 y el banner usa 20 px para reducir CPU y mejorar accesibilidad.
 - Al destruir el componente se pausa la escena, se detiene el render loop, se libera la cámara y se neutralizan los callbacks de redimensión de AR.js.
@@ -67,6 +68,14 @@ La estrategia implementada evita HTML dinámico interpolado y reduce la interfer
 - El diseño se verificó en viewports de 360×640 y 393×786 sin desbordamiento.
 - Con eventos simulados y la API precalentada, el salón 101 apareció en 153 ms y el salón 201 en 472 ms.
 - La validación funcional con Serveo en el teléfono fue confirmada por el responsable; quedan el PO y los metadatos formales de evidencia.
+
+### Estado y transición (RA-PBI-14)
+
+- El mensaje sin marcador es `Apunta al marcador del salón`.
+- El overlay usa animaciones Angular de entrada y salida de 180 ms.
+- `provideAnimations()` quedó habilitado en la configuración de la aplicación.
+- El contraste mínimo calculado sobre cámara blanca o negra es 6.40:1.
+- La confirmación física sobre cámara y la aceptación del PO quedan pendientes.
 
 ### Pruebas automatizadas
 

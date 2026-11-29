@@ -191,7 +191,8 @@ export class ArViewComponent implements AfterViewInit, OnDestroy {
         'arjs',
         'sourceType: webcam; sourceWidth: 1280; sourceHeight: 960; ' +
         'canvasWidth: 640; canvasHeight: 480; maxDetectionRate: 20; ' +
-        'patternRatio: 0.5; detectionMode: mono; labelingMode: black_region',
+        'patternRatio: 0.5; detectionMode: mono; labelingMode: black_region; ' +
+        'cameraParametersUrl: /assets/vendor/camera_para.dat',
       );
       scene.setAttribute(
         'renderer',
@@ -216,15 +217,33 @@ export class ArViewComponent implements AfterViewInit, OnDestroy {
           this.onMarkerLost(salon);
         }, { signal });
 
+        const outline = document.createElement('a-text');
+        outline.setAttribute('data-ar-outline', '');
+        outline.setAttribute('value', `Salon ${salon}`);
+        outline.setAttribute('font', 'assets/vendor/Exo2Bold.fnt');
+        outline.setAttribute('fontImage', 'assets/vendor/Exo2Bold.png');
+        outline.setAttribute('position', '0 0 0.04');
+        outline.setAttribute('rotation', '-30 0 0');
+        outline.setAttribute('align', 'center');
+        outline.setAttribute('color', '#000');
+        outline.setAttribute('opacity', '0.35');
+        outline.setAttribute('alphaTest', '0.01');
+        outline.setAttribute('scale', '1.9 1.9 1.9');
+        outline.setAttribute('side', 'double');
+
         const label = document.createElement('a-text');
+        label.setAttribute('data-ar-label', '');
         label.setAttribute('value', `Salon ${salon}`);
+        label.setAttribute('font', 'assets/vendor/Exo2Bold.fnt');
+        label.setAttribute('fontImage', 'assets/vendor/Exo2Bold.png');
         label.setAttribute('position', '0 0 0.05');
         label.setAttribute('rotation', '-30 0 0');
         label.setAttribute('align', 'center');
         label.setAttribute('color', this.colorFor(salon));
-        label.setAttribute('scale', '1.4 1.4 1.4');
+        label.setAttribute('scale', '1.8 1.8 1.8');
         label.setAttribute('side', 'double');
 
+        marker.appendChild(outline);
         marker.appendChild(label);
         scene.appendChild(marker);
       }
@@ -298,12 +317,12 @@ export class ArViewComponent implements AfterViewInit, OnDestroy {
 
     this.currentSalon = undefined;
     this.arService.markerLost();
-    this.setStatus('Apunta al marcador de un salón', 'ready');
+    this.setStatus('Apunta al marcador del salón', 'ready');
   };
 
   private readonly onCameraInit = (): void => {
     this.clearDetection();
-    this.setStatus('Apunta al marcador de un salón', 'ready');
+    this.setStatus('Apunta al marcador del salón', 'ready');
   };
 
   private readonly onCameraError = (): void => {

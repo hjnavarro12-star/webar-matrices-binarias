@@ -1,4 +1,5 @@
 import { signal } from '@angular/core';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 
 import { ArService } from '../../services/ar.service';
@@ -57,6 +58,7 @@ describe('ArViewComponent', () => {
     await TestBed.configureTestingModule({
       imports: [ArViewComponent],
       providers: [
+        provideNoopAnimations(),
         { provide: CameraPermissionService, useValue: { request: permissionRequest } },
         {
           provide: ArService,
@@ -134,7 +136,8 @@ describe('ArViewComponent', () => {
     view.detectChanges();
     const scene = view.nativeElement.querySelector('a-scene') as HTMLElement;
     const markers = Array.from(scene.querySelectorAll('a-marker'));
-    const labels = Array.from(scene.querySelectorAll('a-text'));
+    const labels = Array.from(scene.querySelectorAll('a-text[data-ar-label]'));
+    const outlines = Array.from(scene.querySelectorAll('a-text[data-ar-outline]'));
     const status = view.nativeElement.querySelector('#ar-status') as HTMLElement;
 
     expect(status.textContent?.trim()).toBe('Iniciando cámara...');
@@ -145,7 +148,8 @@ describe('ArViewComponent', () => {
     expect(scene.getAttribute('arjs')).toBe(
       'sourceType: webcam; sourceWidth: 1280; sourceHeight: 960; ' +
       'canvasWidth: 640; canvasHeight: 480; maxDetectionRate: 20; ' +
-      'patternRatio: 0.5; detectionMode: mono; labelingMode: black_region',
+      'patternRatio: 0.5; detectionMode: mono; labelingMode: black_region; ' +
+      'cameraParametersUrl: /assets/vendor/camera_para.dat',
     );
     expect(scene.getAttribute('renderer')).toBe(
       'alpha: true; maxCanvasWidth: 720; maxCanvasHeight: 1280',
@@ -158,10 +162,20 @@ describe('ArViewComponent', () => {
     expect(labels.map(label => label.getAttribute('value'))).toEqual(
       salones.map(salon => `Salon ${salon}`),
     );
+    expect(labels[0].getAttribute('value')).toBe('Salon 101');
+    expect(labels[0].getAttribute('font')).toBe('assets/vendor/Exo2Bold.fnt');
+    expect(labels[0].getAttribute('fontImage')).toBe('assets/vendor/Exo2Bold.png');
     expect(labels[0].getAttribute('position')).toBe('0 0 0.05');
     expect(labels[0].getAttribute('rotation')).toBe('-30 0 0');
-    expect(labels[0].getAttribute('scale')).toBe('1.4 1.4 1.4');
+    expect(labels[0].getAttribute('scale')).toBe('1.8 1.8 1.8');
     expect(labels[0].getAttribute('side')).toBe('double');
+    expect(outlines.length).toBe(15);
+    expect(outlines[0].getAttribute('value')).toBe('Salon 101');
+    expect(outlines[0].getAttribute('position')).toBe('0 0 0.04');
+    expect(outlines[0].getAttribute('color')).toBe('#000');
+    expect(outlines[0].getAttribute('opacity')).toBe('0.35');
+    expect(outlines[0].getAttribute('alphaTest')).toBe('0.01');
+    expect(outlines[0].getAttribute('scale')).toBe('1.9 1.9 1.9');
     expect(markers[0].getAttribute('minConfidence')).toBe('0.75');
     expect(markers[0].getAttribute('smooth')).toBe('true');
     expect(markers[0].getAttribute('smoothCount')).toBe('5');
@@ -179,7 +193,7 @@ describe('ArViewComponent', () => {
     window.dispatchEvent(new CustomEvent('camera-init'));
     view.detectChanges();
 
-    expect(status.textContent?.trim()).toBe('Apunta al marcador de un salón');
+    expect(status.textContent?.trim()).toBe('Apunta al marcador del salón');
     expect(status.dataset['state']).toBe('ready');
 
     window.dispatchEvent(new CustomEvent('camera-error'));
@@ -210,7 +224,7 @@ describe('ArViewComponent', () => {
     marker.dispatchEvent(new CustomEvent('markerLost'));
     view.detectChanges();
 
-    expect(status.textContent?.trim()).toBe('Apunta al marcador de un salón');
+    expect(status.textContent?.trim()).toBe('Apunta al marcador del salón');
     expect(status.dataset['state']).toBe('ready');
     expect(status.dataset['salon']).toBeUndefined();
     expect(markerLost).toHaveBeenCalledTimes(1);
@@ -220,7 +234,7 @@ describe('ArViewComponent', () => {
     tick(120);
     view.detectChanges();
 
-    expect(status.textContent?.trim()).toBe('Apunta al marcador de un salón');
+    expect(status.textContent?.trim()).toBe('Apunta al marcador del salón');
     expect(status.dataset['state']).toBe('ready');
     expect(markerFound).toHaveBeenCalledTimes(1);
   }));

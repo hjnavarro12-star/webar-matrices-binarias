@@ -1,22 +1,38 @@
+import { animate, style, transition, trigger } from '@angular/animations';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { IonicModule } from '@ionic/angular';
 
 import { ScheduleEntry } from '../../models/schedule.model';
 import { ArService } from '../../services/ar.service';
 
+export const OVERLAY_FADE_MS = 180;
+
 @Component({
   selector: 'app-schedule-overlay',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [IonicModule],
+  animations: [
+    trigger('overlayFade', [
+      transition(':enter', [
+        style({ opacity: 0, transform: 'translateY(8px)' }),
+        animate(`${OVERLAY_FADE_MS}ms ease-out`, style({ opacity: 1, transform: 'translateY(0)' })),
+      ]),
+      transition(':leave', [
+        style({ opacity: 1, transform: 'translateY(0)' }),
+        animate(`${OVERLAY_FADE_MS}ms ease-in`, style({ opacity: 0, transform: 'translateY(8px)' })),
+      ]),
+    ]),
+  ],
   template: `
     @if (loading() && !schedule()) {
-      <section class="schedule-overlay schedule-overlay--status" role="status" aria-live="polite">
+      <section @overlayFade class="schedule-overlay schedule-overlay--status" role="status" aria-live="polite">
         <ion-spinner name="crescent" aria-hidden="true"></ion-spinner>
         <p>Cargando horario...</p>
       </section>
     } @else if (schedule(); as roomSchedule) {
       <section
+        @overlayFade
         class="schedule-overlay"
         role="region"
         [attr.aria-label]="'Horario de ' + roomSchedule.room.name"
@@ -79,7 +95,7 @@ import { ArService } from '../../services/ar.service';
         </ion-card>
       </section>
     } @else if (error()) {
-      <section class="schedule-overlay schedule-overlay--error" role="alert">
+      <section @overlayFade class="schedule-overlay schedule-overlay--error" role="alert">
         <p>{{ error() }}</p>
       </section>
     }
@@ -109,7 +125,6 @@ import { ArService } from '../../services/ar.service';
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
       font-family: Roboto, sans-serif;
       pointer-events: auto;
-      animation: schedule-overlay-in 180ms ease-out;
     }
 
     .schedule-overlay--status,
@@ -247,11 +262,6 @@ import { ArService } from '../../services/ar.service';
       line-height: 1.4;
     }
 
-    @keyframes schedule-overlay-in {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
     @media (max-width: 360px) {
       :host {
         right: 8px;
@@ -277,12 +287,6 @@ import { ArService } from '../../services/ar.service';
       .schedule-overlay__table {
         max-height: 27vh;
         max-height: 27dvh;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .schedule-overlay {
-        animation: none;
       }
     }
   `],

@@ -1,9 +1,10 @@
 import { WritableSignal, signal } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 
 import { RoomSchedule } from '../../models/schedule.model';
 import { ArService } from '../../services/ar.service';
-import { ScheduleOverlayComponent } from './schedule-overlay.component';
+import { OVERLAY_FADE_MS, ScheduleOverlayComponent } from './schedule-overlay.component';
 
 describe('ScheduleOverlayComponent', () => {
   const roomSchedule: RoomSchedule = {
@@ -45,11 +46,19 @@ describe('ScheduleOverlayComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [ScheduleOverlayComponent],
-      providers: [{ provide: ArService, useValue: { currentSchedule, loading, error } }],
+      providers: [
+        provideNoopAnimations(),
+        { provide: ArService, useValue: { currentSchedule, loading, error } },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ScheduleOverlayComponent);
     fixture.detectChanges();
+  });
+
+  it('mantiene la transición fade dentro de 300 ms', () => {
+    expect(OVERLAY_FADE_MS).toBeGreaterThan(0);
+    expect(OVERLAY_FADE_MS).toBeLessThanOrEqual(300);
   });
 
   it('permanece oculto cuando no hay detección ni error', () => {
@@ -85,7 +94,7 @@ describe('ScheduleOverlayComponent', () => {
     expect(rows[1].textContent).toContain('Física II');
   });
 
-  it('se oculta al perder el marcador', () => {
+  it('se oculta al perder el marcador', fakeAsync(() => {
     currentSchedule.set(roomSchedule);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.schedule-overlay')).not.toBeNull();
@@ -94,9 +103,11 @@ describe('ScheduleOverlayComponent', () => {
     loading.set(false);
     error.set(null);
     fixture.detectChanges();
+    tick(OVERLAY_FADE_MS);
+    fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('.schedule-overlay')).toBeNull();
-  });
+  }));
 
   it('muestra un error accesible cuando no hay horario disponible', () => {
     error.set('El salón detectado no está registrado.');

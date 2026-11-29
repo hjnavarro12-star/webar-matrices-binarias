@@ -21,10 +21,12 @@ Versionado semántico: `vMAYOR.MENOR.PARCHE`
 - Seed PBI-11 con 45 horarios de prueba para quince salones, idempotente y verificado dos veces en Neon.
 - Endpoint PBI-12 `PUT /api/rooms/:id/schedule` con JWT de administrador, validación, transacción y pruebas Postman; desplegado en Railway y APK `1.0-pbi12` compilada.
 - Paquete PBI-13 con quince marcadores principales, quince respaldos, etiquetas y PDFs de impresión a 15×15 cm.
+- Estado PBI-14 con mensaje guía armonizado y fade de entrada/salida de 180 ms para el overlay.
+- A-Frame, AR.js, la fuente Exo2Bold y la calibración de cámara se empaquetan localmente para evitar fallos de CDN en Serveo y otros dispositivos.
 
 ### Corregido
 - Banner de Angular en español con tildes Unicode y metaetiqueta UTF-8 existente.
-- Etiquetas AR sin diacríticos, escala 1.4 y banner de 20 px para mejorar la lectura.
+- Etiquetas AR sin diacríticos, fuente Exo2Bold, escala 1.8, contorno negro al 35 % y banner de 20 px para mejorar la lectura.
 - Detección 640×480 a 20 FPS, cámara ideal 1280×960, confianza 0.75 y confirmación de eventos para reducir falsos positivos.
 - Renderizador limitado a 720×1280 para reducir consumo de CPU.
 - Dimensionamiento fullscreen del video, lienzo y contenedor en viewport móvil.
