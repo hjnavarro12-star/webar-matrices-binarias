@@ -26,6 +26,7 @@ ar/
 | `ArService` | RA-PBI-09 | Implementación técnica verificada; aceptación del PO pendiente |
 | `ScheduleOverlayComponent` | RA-PBI-10 | Implementación y prueba Serveo confirmadas; PO pendiente |
 | Estado y transición AR | RA-PBI-14 | Mensaje y fade de 180 ms verificados; prueba física y PO pendientes |
+| Caché offline | RA-PBI-15 | Implementación técnica verificada; PO pendiente |
 
 ## Cómo empezar (RA-PBI-02)
 
@@ -76,6 +77,14 @@ La estrategia implementada evita HTML dinámico interpolado y reduce la interfer
 - `provideAnimations()` quedó habilitado en la configuración de la aplicación.
 - El contraste mínimo calculado sobre cámara blanca o negra es 6.40:1.
 - La confirmación física sobre cámara y la aceptación del PO quedan pendientes.
+
+### Caché offline (RA-PBI-15)
+
+- `ArService` mantiene un `Map` con el último horario válido de cada Pattern.
+- La caché se muestra de inmediato y se conserva si falla la red o el servidor.
+- El overlay muestra `Sin conexión — datos del último acceso` sin ocultar la tabla.
+- La caché se limpia en `ngOnDestroy`, al cerrar la aplicación o destruir el inyector raíz.
+- La validación con Chrome sin red conservó los tres horarios del salón 101.
 
 ### Pruebas automatizadas
 

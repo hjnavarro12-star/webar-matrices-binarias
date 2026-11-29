@@ -1,12 +1,12 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { DestroyRef, Injectable, NgZone, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, NgZone, OnDestroy, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, Observable, Subject, catchError, finalize, switchMap, tap } from 'rxjs';
 
 import { Room, RoomSchedule } from '../models/schedule.model';
 
 @Injectable({ providedIn: 'root' })
-export class ArService {
+export class ArService implements OnDestroy {
   private readonly http = inject(HttpClient);
   private readonly ngZone = inject(NgZone);
   private readonly destroyRef = inject(DestroyRef);
@@ -29,6 +29,10 @@ export class ArService {
       switchMap(markerId => markerId ? this.fetchSchedule(markerId) : EMPTY),
       takeUntilDestroyed(this.destroyRef),
     ).subscribe();
+  }
+
+  ngOnDestroy(): void {
+    this.cache.clear();
   }
 
   warmup(): void {

@@ -22,6 +22,7 @@ Versionado semántico: `vMAYOR.MENOR.PARCHE`
 - Endpoint PBI-12 `PUT /api/rooms/:id/schedule` con JWT de administrador, validación, transacción y pruebas Postman; desplegado en Railway y APK `1.0-pbi12` compilada.
 - Paquete PBI-13 con quince marcadores principales, quince respaldos, etiquetas y PDFs de impresión a 15×15 cm.
 - Estado PBI-14 con mensaje guía armonizado y fade de entrada/salida de 180 ms para el overlay.
+- Caché PBI-15 por marcador, reutilización sin conexión, aviso offline y limpieza al destruir el servicio.
 - A-Frame, AR.js, la fuente Exo2Bold y la calibración de cámara se empaquetan localmente para evitar fallos de CDN en Serveo y otros dispositivos.
 
 ### Corregido

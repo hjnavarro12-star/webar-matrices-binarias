@@ -155,4 +155,47 @@ describe('ArService', () => {
     expect(service.error()).toBe('Sin conexión — datos del último acceso');
     expect(service.loading()).toBeFalse();
   });
+
+  it('conserva cachés independientes para varios salones', () => {
+    service.markerFound('101');
+    httpMock.expectOne(`${endpoint}/pattern-101/schedule`).flush(schedule101);
+    service.markerLost();
+    service.markerFound('201');
+    httpMock.expectOne(`${endpoint}/pattern-201/schedule`).flush(schedule201);
+    service.markerLost();
+
+    service.markerFound('101');
+    expect(service.currentSchedule()).toEqual(schedule101);
+    httpMock.expectOne(`${endpoint}/pattern-101/schedule`).flush('Offline', {
+      status: 0,
+      statusText: 'Unknown Error',
+    });
+    service.markerLost();
+
+    service.markerFound('201');
+    expect(service.currentSchedule()).toEqual(schedule201);
+    httpMock.expectOne(`${endpoint}/pattern-201/schedule`).flush('Offline', {
+      status: 0,
+      statusText: 'Unknown Error',
+    });
+
+    expect(service.detectedRoom()).toEqual(schedule201.room);
+    expect(service.error()).toBe('Sin conexión — datos del último acceso');
+  });
+
+  it('limpia la caché cuando se destruye el servicio', () => {
+    service.markerFound('101');
+    httpMock.expectOne(`${endpoint}/pattern-101/schedule`).flush(schedule101);
+
+    service.ngOnDestroy();
+    service.markerFound('101');
+
+    expect(service.currentSchedule()).toBeNull();
+    httpMock.expectOne(`${endpoint}/pattern-101/schedule`).flush('Offline', {
+      status: 0,
+      statusText: 'Unknown Error',
+    });
+    expect(service.currentSchedule()).toBeNull();
+    expect(service.error()).toBe('Sin conexión. No se pudo cargar el horario.');
+  });
 });
