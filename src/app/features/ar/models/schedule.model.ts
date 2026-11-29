@@ -16,7 +16,7 @@ export interface Room {
   name: string;              // "Salón 201"
   pattern_marker_id: string; // "pattern-201"
   barcode_value: number | null; // legacy
-  block: string;             // "Bloque A"
+  block: string;             // "Bloque 16"
   capacity?: number;
 }
 

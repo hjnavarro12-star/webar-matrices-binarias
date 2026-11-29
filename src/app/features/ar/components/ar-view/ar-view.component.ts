@@ -139,20 +139,20 @@ type ArScene = HTMLElement & {
     .ar-status-stack {
       position: fixed;
       top: max(10px, env(safe-area-inset-top));
-      left: 50%;
+      left: 12px;
+      right: 76px;
       z-index: 9999;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 8px;
-      width: max-content;
-      max-width: 90vw;
-      transform: translateX(-50%);
+      width: auto;
+      transform: none;
       pointer-events: none;
     }
 
     #ar-status {
-      max-width: 90vw;
+      max-width: 100%;
       padding: 10px 20px;
       border-radius: 8px;
       background: rgba(0, 0, 0, 0.8);
@@ -163,7 +163,7 @@ type ArScene = HTMLElement & {
     }
 
     #flashlight-error {
-      width: min(320px, calc(100vw - 24px));
+      width: min(320px, 100%);
       margin: 0;
       padding: 10px 12px;
       border-radius: 8px;
@@ -467,6 +467,6 @@ export class ArViewComponent implements AfterViewInit, OnDestroy {
   private colorFor(salon: string): string {
     if (salon.startsWith('1')) return '#0a709c';
     if (salon.startsWith('2')) return '#e8c843';
-    return '#ffffff';
+    return '#ff7a59';
   }
 }

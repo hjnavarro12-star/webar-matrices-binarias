@@ -32,6 +32,7 @@ Versionado semántico: `vMAYOR.MENOR.PARCHE`
 - Banner de Angular en español con tildes Unicode y metaetiqueta UTF-8 existente.
 - Etiquetas AR sin diacríticos, fuente Exo2Bold, escala 1.8 y banner de 20 px para mejorar la lectura.
 - Etiquetas AR convertidas en billboard para mantener la orientación de lectura aunque AR.js rote la pose del marcador.
+- Color coral para las etiquetas 301–305, margen reservado para el icono de flash y bloque institucional actualizado a `Bloque 16`.
 - Detección 640×480 a 20 FPS, cámara ideal 1280×960, confianza 0.75 y confirmación de eventos para reducir falsos positivos.
 - Renderizador limitado a 720×1280 para reducir consumo de CPU.
 - Dimensionamiento fullscreen del video, lienzo y contenedor en viewport móvil.

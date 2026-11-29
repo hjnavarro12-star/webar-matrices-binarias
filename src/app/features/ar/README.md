@@ -107,7 +107,8 @@ La estrategia implementada evita HTML dinámico interpolado y reduce la interfer
 ### Orientación de etiquetas AR
 
 - Las etiquetas se comportan como billboard: miran a la cámara y conservan la inclinación de lectura.
-- La orientación se recalcula a 30 FPS y se reaplica en `onBeforeRender` para evitar que una rotación de AR.js invierta el texto.
+- Las etiquetas 101–105 usan azul, 201–205 dorado y 301–305 coral `#ff7a59` para mejorar su visibilidad.
+- El estado de detección reserva un margen derecho de 76 px para no invadir el icono de flash.
 
 ### Pruebas automatizadas
 

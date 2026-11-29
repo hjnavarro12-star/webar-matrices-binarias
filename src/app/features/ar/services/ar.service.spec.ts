@@ -14,7 +14,7 @@ describe('ArService', () => {
       name: 'Salón 101',
       pattern_marker_id: 'pattern-101',
       barcode_value: null,
-      block: 'Bloque A',
+      block: 'Bloque 16',
       capacity: 30,
     },
     schedule: [

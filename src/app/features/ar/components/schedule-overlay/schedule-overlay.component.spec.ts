@@ -13,7 +13,7 @@ describe('ScheduleOverlayComponent', () => {
       name: 'Salón 101',
       pattern_marker_id: 'pattern-101',
       barcode_value: null,
-      block: 'Bloque A',
+      block: 'Bloque 16',
       capacity: 30,
     },
     schedule: [
@@ -87,7 +87,7 @@ describe('ScheduleOverlayComponent', () => {
     expect(getComputedStyle(overlay).borderTopColor).toBe('rgb(232, 200, 67)');
     expect(getComputedStyle(overlay.querySelector('caption')!).backgroundColor).toBe('rgb(10, 112, 156)');
     expect(overlay.textContent).toContain('Salón 101');
-    expect(overlay.textContent).toContain('Bloque A');
+    expect(overlay.textContent).toContain('Bloque 16');
     expect(overlay.textContent).toContain('Capacidad: 30');
     expect(overlay.textContent).toContain('Horario semanal');
     expect(rows.length).toBe(2);

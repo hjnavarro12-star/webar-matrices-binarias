@@ -9,13 +9,14 @@ const SALONES = [
 ];
 
 function buildSeedQuery() {
-  const values = SALONES.flatMap(salon => [`pattern-${salon}`, `Salón ${salon}`, 'Bloque A']);
+  const values = SALONES.flatMap(salon => [`pattern-${salon}`, `Salón ${salon}`, 'Bloque 16']);
   const placeholders = SALONES.map((_, index) => `($${index * 3 + 1}, $${index * 3 + 2}, $${index * 3 + 3})`).join(', ');
   return {
     text: `INSERT INTO rooms (pattern_marker_id, name, block)
            VALUES ${placeholders}
            ON CONFLICT (pattern_marker_id) DO UPDATE
-           SET name = EXCLUDED.name`,
+           SET name = EXCLUDED.name,
+               block = EXCLUDED.block`,
     values,
   };
 }

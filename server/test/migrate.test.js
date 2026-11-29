@@ -19,6 +19,8 @@ test('construye un seed parametrizado e idempotente', () => {
   assert.equal(seed.values.length, 45);
   assert.equal(seed.values[0], 'pattern-101');
   assert.equal(seed.values[1], 'Salón 101');
+  assert.equal(seed.values[2], 'Bloque 16');
+  assert.match(seed.text, /block = EXCLUDED\.block/);
   assert.match(seed.text, /ON CONFLICT \(pattern_marker_id\) DO UPDATE/);
   assert.equal((seed.text.match(/\$\d+/g) || []).length, 45);
   assert.ok(seed.text.includes('$45'));

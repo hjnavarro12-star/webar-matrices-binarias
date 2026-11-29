@@ -11,7 +11,7 @@ const roomRow = {
   name: 'Salón 101',
   pattern_marker_id: 'pattern-101',
   barcode_value: null,
-  block: 'Bloque A',
+  block: 'Bloque 16',
   capacity: 30,
   schedule_id: 10,
   day: 'lunes',
@@ -56,7 +56,7 @@ test('consulta un salón Pattern y devuelve el contrato de horario', async () =>
       name: 'Salón 101',
       pattern_marker_id: 'pattern-101',
       barcode_value: null,
-      block: 'Bloque A',
+      block: 'Bloque 16',
       capacity: 30,
     },
     schedule: [{

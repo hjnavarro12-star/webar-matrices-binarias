@@ -193,6 +193,7 @@ describe('ArViewComponent', () => {
     expect(labels[0].getAttribute('rotation')).toBeNull();
     expect(labels[0].getAttribute('scale')).toBe('1.8 1.8 1.8');
     expect(labels[0].getAttribute('side')).toBe('double');
+    expect(labels[10].getAttribute('color')).toBe('#ff7a59');
     expect(scene.querySelectorAll('[data-ar-outline]').length).toBe(0);
     expect(markers[0].getAttribute('minConfidence')).toBe('0.75');
     expect(markers[0].getAttribute('smooth')).toBe('true');
