@@ -47,7 +47,7 @@ La estrategia implementada evita HTML dinámico interpolado y reduce la interfer
 - El componente usa `OnPush`, `ViewEncapsulation.None` y cambio de detección explícito al actualizar el estado.
 - El host, el video, el lienzo y el `body` se dimensionan al viewport; el renderizador usa alfa para mostrar la cámara detrás de las etiquetas.
 - Los eventos `camera-init`, `camera-error`, `markerFound` y `markerLost` actualizan un banner accesible en español UTF-8 con tildes.
-- Las etiquetas AR usan `Salon` sin diacríticos por compatibilidad de la fuente; se centran sobre el marcador con rotación de −30°, fuente Exo2Bold, escala 1.8 y contorno negro al 35 % y escala 1.9 para evitar inclinar la cámara y mejorar el contraste.
+- Las etiquetas AR usan `Salon` sin diacríticos por compatibilidad de la fuente; se centran sobre el marcador con inclinación de −30°, fuente Exo2Bold y escala 1.8. No se añade contorno duplicado.
 - La detección procesa 640×480 a 20 FPS, solicita cámara 1280×960, usa confianza 0.75 y confirma eventos durante 120 ms para reducir falsos positivos.
 - El renderizador limita el canvas a 720×1280 y el banner usa 20 px para reducir CPU y mejorar accesibilidad.
 - Al destruir el componente se pausa la escena, se detiene el render loop, se libera la cámara y se neutralizan los callbacks de redimensión de AR.js.
@@ -93,16 +93,21 @@ La estrategia implementada evita HTML dinámico interpolado y reduce la interfer
 - Los colores institucionales `#0a709c` y `#e8c843` se aplican al borde, encabezados y elementos de foco.
 - El logo se aloja localmente y incluye texto alternativo.
 - El diseño se verificó en 360×640 y 393×786 sin desbordamiento.
-- La aprobación de Harvi y la aceptación del PO quedan pendientes.
+- PBI-16 cerrado con commit `dbc2885` y aprobaciones registradas.
 
 ### Flash para baja iluminación (RA-PBI-16)
 
 - El botón flotante es un círculo de 48×48 px en la esquina superior derecha y muestra solo el icono de flash.
 - Activa o desactiva el flash sin ocultar el overlay de horarios.
-- En Android se usa el plugin nativo `Flashlight`, registrado en `MainActivity`, con `CameraManager.setTorchMode`.
-- En navegador se intenta la capacidad `torch` de la pista de video; si no existe, se muestra un aviso accesible.
-- El estado usa `aria-pressed`, etiquetas `Activar flash` / `Desactivar flash` y un área de error con `role="alert"`.
-- El plugin apaga la linterna al destruirse. La prueba física en Android sigue pendiente.
+- Se intenta primero `torch` sobre la pista de video del WebView; el plugin nativo `Flashlight` actúa como respaldo.
+- El estado usa `aria-pressed` y las etiquetas `Activar flash` / `Desactivar flash`.
+- El aviso de error se muestra bajo el mensaje de detección y desaparece automáticamente a los cuatro segundos.
+- El plugin nativo apaga la linterna al destruirse.
+
+### Orientación de etiquetas AR
+
+- Las etiquetas se comportan como billboard: miran a la cámara y conservan la inclinación de lectura.
+- La orientación se recalcula a 30 FPS y se reaplica en `onBeforeRender` para evitar que una rotación de AR.js invierta el texto.
 
 ### Pruebas automatizadas
 

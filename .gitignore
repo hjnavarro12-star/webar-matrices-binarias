@@ -43,8 +43,10 @@ errors/
 *.pem
 *.key
 *.p12
+*.jks
 *.keystore
 keystore.jks
+webar-release.properties
 
 # OS
 .DS_Store

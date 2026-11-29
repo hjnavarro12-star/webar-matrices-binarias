@@ -1,5 +1,16 @@
 apply plugin: 'com.android.application'
 
+def webarReleasePropertiesFile = file(
+    System.getenv('WEBAR_KEYSTORE_PROPERTIES')
+        ?: "${System.getProperty('user.home')}/.android/webar-release.properties"
+)
+def webarReleaseProperties = new Properties()
+if (webarReleasePropertiesFile.exists()) {
+    webarReleasePropertiesFile.withInputStream { stream ->
+        webarReleaseProperties.load(stream)
+    }
+}
+
 android {
     namespace = "co.edu.unipacifico.webar"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -7,8 +18,8 @@ android {
         applicationId "co.edu.unipacifico.webar"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 6
-        versionName "1.0-pbi12"
+        versionCode 7
+        versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +27,21 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (webarReleasePropertiesFile.exists()) {
+                storeFile file(webarReleaseProperties.getProperty('storeFile'))
+                storePassword webarReleaseProperties.getProperty('storePassword')
+                keyAlias webarReleaseProperties.getProperty('keyAlias')
+                keyPassword webarReleaseProperties.getProperty('keyPassword')
+            }
+        }
+    }
     buildTypes {
         release {
+            if (webarReleasePropertiesFile.exists()) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

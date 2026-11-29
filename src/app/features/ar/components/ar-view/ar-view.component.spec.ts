@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { WritableSignal, signal } from '@angular/core';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 
@@ -46,6 +46,7 @@ describe('ArViewComponent', () => {
   let markerFound: jasmine.Spy;
   let markerLost: jasmine.Spy;
   let warmup: jasmine.Spy;
+  let flashlightError: WritableSignal<string | null>;
 
   beforeEach(async () => {
     arWindow.AFRAME = {};
@@ -55,6 +56,7 @@ describe('ArViewComponent', () => {
     markerFound = jasmine.createSpy('markerFound');
     markerLost = jasmine.createSpy('markerLost');
     warmup = jasmine.createSpy('warmup');
+    flashlightError = signal(null);
 
     await TestBed.configureTestingModule({
       imports: [ArViewComponent],
@@ -76,7 +78,7 @@ describe('ArViewComponent', () => {
           provide: FlashlightService,
           useValue: {
             enabled: signal(false),
-            error: signal(null),
+            error: flashlightError,
             toggle: jasmine.createSpy('toggleFlashlight').and.returnValue(Promise.resolve()),
           },
         },
@@ -114,6 +116,20 @@ describe('ArViewComponent', () => {
     expect(view.nativeElement.querySelector('a-scene')).toBeNull();
   });
 
+  it('muestra el error del flash debajo del estado de detección', () => {
+    const view = render();
+    flashlightError.set('No se pudo cambiar el flash.');
+    view.detectChanges();
+
+    const stack = view.nativeElement.querySelector('.ar-status-stack') as HTMLElement;
+    const status = stack.querySelector('#ar-status') as HTMLElement;
+    const error = stack.querySelector('#flashlight-error') as HTMLElement;
+
+    expect(error.textContent?.trim()).toBe('No se pudo cambiar el flash.');
+    expect(error.getAttribute('role')).toBe('alert');
+    expect(status.nextElementSibling).toBe(error);
+  });
+
   it('solicita permiso de cámara antes de crear la escena', async () => {
     const view = render();
     await view.whenStable();
@@ -146,7 +162,6 @@ describe('ArViewComponent', () => {
     const scene = view.nativeElement.querySelector('a-scene') as HTMLElement;
     const markers = Array.from(scene.querySelectorAll('a-marker'));
     const labels = Array.from(scene.querySelectorAll('a-text[data-ar-label]'));
-    const outlines = Array.from(scene.querySelectorAll('a-text[data-ar-outline]'));
     const status = view.nativeElement.querySelector('#ar-status') as HTMLElement;
 
     expect(status.textContent?.trim()).toBe('Iniciando cámara...');
@@ -175,16 +190,10 @@ describe('ArViewComponent', () => {
     expect(labels[0].getAttribute('font')).toBe('assets/vendor/Exo2Bold.fnt');
     expect(labels[0].getAttribute('fontImage')).toBe('assets/vendor/Exo2Bold.png');
     expect(labels[0].getAttribute('position')).toBe('0 0 0.05');
-    expect(labels[0].getAttribute('rotation')).toBe('-30 0 0');
+    expect(labels[0].getAttribute('rotation')).toBeNull();
     expect(labels[0].getAttribute('scale')).toBe('1.8 1.8 1.8');
     expect(labels[0].getAttribute('side')).toBe('double');
-    expect(outlines.length).toBe(15);
-    expect(outlines[0].getAttribute('value')).toBe('Salon 101');
-    expect(outlines[0].getAttribute('position')).toBe('0 0 0.04');
-    expect(outlines[0].getAttribute('color')).toBe('#000');
-    expect(outlines[0].getAttribute('opacity')).toBe('0.35');
-    expect(outlines[0].getAttribute('alphaTest')).toBe('0.01');
-    expect(outlines[0].getAttribute('scale')).toBe('1.9 1.9 1.9');
+    expect(scene.querySelectorAll('[data-ar-outline]').length).toBe(0);
     expect(markers[0].getAttribute('minConfidence')).toBe('0.75');
     expect(markers[0].getAttribute('smooth')).toBe('true');
     expect(markers[0].getAttribute('smoothCount')).toBe('5');

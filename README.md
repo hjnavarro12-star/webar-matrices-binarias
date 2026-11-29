@@ -104,6 +104,18 @@ android/gradle-dist/gradle-8.14.3/bin/gradle.bat -p android assembleDebug
 
 La copia local de Gradle 8.14.3 se guarda en `android/gradle-dist/`, está ignorada por Git y permite compilar aunque se limpie la carpeta temporal del sistema.
 
+### APK release firmado (RA-PBI-17)
+
+Gradle busca las credenciales en `~/.android/webar-release.properties` o en la ruta indicada por `WEBAR_KEYSTORE_PROPERTIES`. El archivo debe contener `storeFile`, `storePassword`, `keyAlias` y `keyPassword`, y nunca debe subirse al repositorio.
+
+```bash
+npm run build
+npx cap sync android
+android/gradle-dist/gradle-8.14.3/bin/gradle.bat -p android assembleRelease
+```
+
+El APK firmado se genera en `android/app/build/outputs/apk/release/app-release.apk`.
+
 ### Backend (server/)
 ```bash
 cd server

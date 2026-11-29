@@ -24,12 +24,14 @@ Versionado semántico: `vMAYOR.MENOR.PARCHE`
 - Estado PBI-14 con mensaje guía armonizado y fade de entrada/salida de 180 ms para el overlay.
 - Caché PBI-15 por marcador, reutilización sin conexión, aviso offline y limpieza al destruir el servicio.
 - Branding PBI-16 con logo oficial de la Universidad del Pacífico y colores institucionales en el overlay.
-- Botón de flash PBI-16 con plugin nativo Android, alternativa web `torch`, estados accesibles y APK debug compilada.
+- Botón de flash PBI-16 con `torch` del WebView, respaldo nativo Android, aviso temporal bajo el estado de detección y APK release compilada.
+- APK release PBI-17 versión 1.0, firmado con keystore externo, verificado con `apksigner` e instalado en SM-A015M.
 - A-Frame, AR.js, la fuente Exo2Bold y la calibración de cámara se empaquetan localmente para evitar fallos de CDN en Serveo y otros dispositivos.
 
 ### Corregido
 - Banner de Angular en español con tildes Unicode y metaetiqueta UTF-8 existente.
-- Etiquetas AR sin diacríticos, fuente Exo2Bold, escala 1.8, contorno negro al 35 % y banner de 20 px para mejorar la lectura.
+- Etiquetas AR sin diacríticos, fuente Exo2Bold, escala 1.8 y banner de 20 px para mejorar la lectura.
+- Etiquetas AR convertidas en billboard para mantener la orientación de lectura aunque AR.js rote la pose del marcador.
 - Detección 640×480 a 20 FPS, cámara ideal 1280×960, confianza 0.75 y confirmación de eventos para reducir falsos positivos.
 - Renderizador limitado a 720×1280 para reducir consumo de CPU.
 - Dimensionamiento fullscreen del video, lienzo y contenedor en viewport móvil.

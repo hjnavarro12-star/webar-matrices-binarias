@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 
 import { FlashlightService } from './flashlight.service';
 
@@ -30,6 +30,13 @@ describe('FlashlightService', () => {
     expect(service.error()).toContain('Usa la APK en Android');
   });
 
+  it('oculta el error automáticamente después de cuatro segundos', fakeAsync(() => {
+    service.toggle();
+    tick(4000);
+
+    expect(service.error()).toBeNull();
+  }));
+
   it('alterna torch mediante applyConstraints cuando la pista lo admite', async () => {
     const canvas = document.createElement('canvas');
     const stream = canvas.captureStream(1);
@@ -39,7 +46,6 @@ describe('FlashlightService', () => {
     video.srcObject = stream;
     document.body.appendChild(video);
 
-    spyOn(track, 'getCapabilities').and.returnValue({ torch: true } as MediaTrackCapabilities);
     const applyConstraints = spyOn(track, 'applyConstraints').and.returnValue(Promise.resolve());
 
     await service.toggle();

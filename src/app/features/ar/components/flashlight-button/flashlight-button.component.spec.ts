@@ -7,17 +7,15 @@ import { FlashlightButtonComponent } from './flashlight-button.component';
 describe('FlashlightButtonComponent', () => {
   let fixture: ComponentFixture<FlashlightButtonComponent>;
   let enabled: WritableSignal<boolean>;
-  let error: WritableSignal<string | null>;
   let toggle: jasmine.Spy;
 
   beforeEach(async () => {
     enabled = signal(false);
-    error = signal(null);
     toggle = jasmine.createSpy('toggle').and.returnValue(Promise.resolve());
 
     await TestBed.configureTestingModule({
       imports: [FlashlightButtonComponent],
-      providers: [{ provide: FlashlightService, useValue: { enabled, error, toggle } }],
+      providers: [{ provide: FlashlightService, useValue: { enabled, toggle } }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FlashlightButtonComponent);
@@ -45,13 +43,5 @@ describe('FlashlightButtonComponent', () => {
     expect(button.getAttribute('aria-pressed')).toBe('true');
     expect(button.getAttribute('aria-label')).toBe('Desactivar flash');
     expect(button.classList.contains('is-active')).toBeTrue();
-  });
-
-  it('muestra los errores del servicio', () => {
-    error.set('No se pudo cambiar el flash.');
-    fixture.detectChanges();
-
-    expect(fixture.nativeElement.querySelector('[role="alert"]').textContent)
-      .toContain('No se pudo cambiar el flash.');
   });
 });

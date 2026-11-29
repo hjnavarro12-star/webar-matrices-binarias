@@ -19,10 +19,6 @@ import { FlashlightService } from '../../services/flashlight.service';
         <path d="M13.2 2 5 13.2h5.4L10.8 22 19 10.8h-5.4L13.2 2Z" />
       </svg>
     </button>
-
-    @if (flashlight.error()) {
-      <p class="flashlight-error" role="alert">{{ flashlight.error() }}</p>
-    }
   `,
   styles: [`
     :host {
@@ -66,19 +62,6 @@ import { FlashlightService } from '../../services/flashlight.service';
       width: 24px;
       height: 24px;
       fill: currentColor;
-    }
-
-    .flashlight-error {
-      width: 220px;
-      margin: 8px 0 0;
-      padding: 10px;
-      color: #fff;
-      background: rgba(110, 24, 24, 0.95);
-      border-radius: 8px;
-      font-family: Roboto, sans-serif;
-      font-size: 14px;
-      line-height: 1.35;
-      pointer-events: auto;
     }
   `],
 })

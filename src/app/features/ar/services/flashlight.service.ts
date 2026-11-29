@@ -5,7 +5,6 @@ interface NativeFlashlightPlugin {
   setEnabled(options: { enabled: boolean }): Promise<{ enabled: boolean }>;
 }
 
-type TorchCapabilities = MediaTrackCapabilities & { torch?: boolean };
 type TorchConstraintSet = MediaTrackConstraintSet & { torch?: boolean };
 
 const NativeFlashlight = registerPlugin<NativeFlashlightPlugin>('Flashlight');
@@ -14,6 +13,7 @@ const NativeFlashlight = registerPlugin<NativeFlashlightPlugin>('Flashlight');
 export class FlashlightService implements OnDestroy {
   private readonly enabledState = signal(false);
   private readonly errorState = signal<string | null>(null);
+  private errorTimer?: number;
 
   readonly enabled = this.enabledState.asReadonly();
   readonly error = this.errorState.asReadonly();
@@ -27,41 +27,61 @@ export class FlashlightService implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    if (this.errorTimer !== undefined) {
+      window.clearTimeout(this.errorTimer);
+    }
     void this.disable();
   }
 
   private async setEnabled(enabled: boolean): Promise<void> {
-    this.errorState.set(null);
+    this.clearError();
 
     try {
+      const track = this.currentVideoTrack();
+      if (track) {
+        try {
+          await track.applyConstraints({
+            advanced: [{ torch: enabled } as TorchConstraintSet],
+          });
+          this.enabledState.set(enabled);
+          return;
+        } catch {
+          // Fall back to the native plugin when the WebView track cannot control torch.
+        }
+      }
+
       if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('Flashlight')) {
         const result = await NativeFlashlight.setEnabled({ enabled });
         this.enabledState.set(result.enabled);
         return;
       }
 
-      const track = this.currentVideoTrack();
-      if (!track || !this.supportsTorch(track)) {
-        this.errorState.set('El flash no está disponible en este navegador. Usa la APK en Android.');
-        return;
-      }
-
-      await track.applyConstraints({
-        advanced: [{ torch: enabled } as TorchConstraintSet],
-      });
-      this.enabledState.set(enabled);
+      this.showError('El flash no está disponible en este navegador. Usa la APK en Android.');
     } catch {
-      this.errorState.set('No se pudo cambiar el flash.');
+      this.showError('No se pudo cambiar el flash.');
     }
+  }
+
+  private clearError(): void {
+    if (this.errorTimer !== undefined) {
+      window.clearTimeout(this.errorTimer);
+      this.errorTimer = undefined;
+    }
+    this.errorState.set(null);
+  }
+
+  private showError(message: string): void {
+    this.clearError();
+    this.errorState.set(message);
+    this.errorTimer = window.setTimeout(() => {
+      this.errorState.set(null);
+      this.errorTimer = undefined;
+    }, 4000);
   }
 
   private currentVideoTrack(): MediaStreamTrack | null {
     const video = document.querySelector<HTMLVideoElement>('#arjs-video');
     const stream = video?.srcObject;
     return stream instanceof MediaStream ? stream.getVideoTracks()[0] ?? null : null;
-  }
-
-  private supportsTorch(track: MediaStreamTrack): boolean {
-    return (track.getCapabilities() as TorchCapabilities).torch === true;
   }
 }
