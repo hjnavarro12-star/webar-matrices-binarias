@@ -19,6 +19,9 @@ ios/App/build/
 android/.gradle/
 android/local.properties
 
+# Gradle local descargado para compilación
+/android/gradle-dist/
+
 # Environment files — NUNCA al repo
 .env
 .env.local

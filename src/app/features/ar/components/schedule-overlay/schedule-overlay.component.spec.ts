@@ -80,7 +80,12 @@ describe('ScheduleOverlayComponent', () => {
 
     const overlay = fixture.nativeElement.querySelector('.schedule-overlay') as HTMLElement;
     const rows = fixture.nativeElement.querySelectorAll('tbody tr');
+    const logo = overlay.querySelector('.schedule-overlay__logo') as HTMLImageElement;
     expect(overlay.getAttribute('aria-label')).toBe('Horario de Salón 101');
+    expect(logo.getAttribute('src')).toBe('assets/images/unipacifico-logo.png');
+    expect(logo.getAttribute('alt')).toBe('Universidad del Pacífico');
+    expect(getComputedStyle(overlay).borderTopColor).toBe('rgb(232, 200, 67)');
+    expect(getComputedStyle(overlay.querySelector('caption')!).backgroundColor).toBe('rgb(10, 112, 156)');
     expect(overlay.textContent).toContain('Salón 101');
     expect(overlay.textContent).toContain('Bloque A');
     expect(overlay.textContent).toContain('Capacidad: 30');

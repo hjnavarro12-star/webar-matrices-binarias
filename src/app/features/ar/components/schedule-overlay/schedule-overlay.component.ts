@@ -37,6 +37,15 @@ export const OVERLAY_FADE_MS = 180;
         role="region"
         [attr.aria-label]="'Horario de ' + roomSchedule.room.name"
       >
+        <div class="schedule-overlay__brand">
+          <img
+            class="schedule-overlay__logo"
+            src="assets/images/unipacifico-logo.png"
+            alt="Universidad del Pacífico"
+          />
+          <span>Horarios por salón</span>
+        </div>
+
         @if (error()) {
           <p class="schedule-overlay__notice" role="status">{{ error() }}</p>
         }
@@ -120,11 +129,37 @@ export const OVERLAY_FADE_MS = 180;
       overflow: auto;
       color: #fff;
       background: rgba(5, 22, 31, 0.88);
-      border: 1px solid rgba(232, 200, 67, 0.7);
+      border: 1px solid var(--color-accent);
       border-radius: 18px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
       font-family: Roboto, sans-serif;
       pointer-events: auto;
+    }
+
+    .schedule-overlay__brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 2px 10px;
+    }
+
+    .schedule-overlay__logo {
+      flex: 0 0 auto;
+      width: 140px;
+      height: 38px;
+      object-fit: contain;
+      padding: 4px 8px;
+      background: #fff;
+      border-radius: 8px;
+    }
+
+    .schedule-overlay__brand span {
+      color: #d7e5ec;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.3;
+      text-align: right;
     }
 
     .schedule-overlay--status,
@@ -222,7 +257,7 @@ export const OVERLAY_FADE_MS = 180;
     caption {
       padding: 9px 10px;
       color: #fff;
-      background: rgba(10, 112, 156, 0.42);
+      background: var(--color-primary);
       font-size: 14px;
       font-weight: 700;
       text-align: left;
@@ -247,7 +282,7 @@ export const OVERLAY_FADE_MS = 180;
       top: 0;
       z-index: 1;
       color: #fff;
-      background: #123f54;
+      background: var(--color-primary);
       font-size: 13px;
     }
 
@@ -270,6 +305,10 @@ export const OVERLAY_FADE_MS = 180;
 
       .schedule-overlay {
         padding: 10px;
+      }
+
+      .schedule-overlay__brand span {
+        display: none;
       }
 
       th,

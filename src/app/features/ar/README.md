@@ -27,6 +27,7 @@ ar/
 | `ScheduleOverlayComponent` | RA-PBI-10 | Implementación y prueba Serveo confirmadas; PO pendiente |
 | Estado y transición AR | RA-PBI-14 | Mensaje y fade de 180 ms verificados; prueba física y PO pendientes |
 | Caché offline | RA-PBI-15 | Implementación técnica verificada; PO pendiente |
+| Branding institucional | RA-PBI-16 | Logo y colores aplicados; aprobación de Harvi pendiente |
 
 ## Cómo empezar (RA-PBI-02)
 
@@ -85,6 +86,23 @@ La estrategia implementada evita HTML dinámico interpolado y reduce la interfer
 - El overlay muestra `Sin conexión — datos del último acceso` sin ocultar la tabla.
 - La caché se limpia en `ngOnDestroy`, al cerrar la aplicación o destruir el inyector raíz.
 - La validación con Chrome sin red conservó los tres horarios del salón 101.
+
+### Branding institucional (RA-PBI-16)
+
+- El overlay muestra el logo oficial en `src/assets/images/unipacifico-logo.png`.
+- Los colores institucionales `#0a709c` y `#e8c843` se aplican al borde, encabezados y elementos de foco.
+- El logo se aloja localmente y incluye texto alternativo.
+- El diseño se verificó en 360×640 y 393×786 sin desbordamiento.
+- La aprobación de Harvi y la aceptación del PO quedan pendientes.
+
+### Flash para baja iluminación (RA-PBI-16)
+
+- El botón flotante es un círculo de 48×48 px en la esquina superior derecha y muestra solo el icono de flash.
+- Activa o desactiva el flash sin ocultar el overlay de horarios.
+- En Android se usa el plugin nativo `Flashlight`, registrado en `MainActivity`, con `CameraManager.setTorchMode`.
+- En navegador se intenta la capacidad `torch` de la pista de video; si no existe, se muestra un aviso accesible.
+- El estado usa `aria-pressed`, etiquetas `Activar flash` / `Desactivar flash` y un área de error con `role="alert"`.
+- El plugin apaga la linterna al destruirse. La prueba física en Android sigue pendiente.
 
 ### Pruebas automatizadas
 

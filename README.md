@@ -97,7 +97,12 @@ npm run start
 npm run build
 npx cap sync android
 # Abrir Android Studio y generar APK
+
+# Si ya existe la copia local de Gradle, usarla sin descargarla a TEMP
+android/gradle-dist/gradle-8.14.3/bin/gradle.bat -p android assembleDebug
 ```
+
+La copia local de Gradle 8.14.3 se guarda en `android/gradle-dist/`, está ignorada por Git y permite compilar aunque se limpie la carpeta temporal del sistema.
 
 ### Backend (server/)
 ```bash

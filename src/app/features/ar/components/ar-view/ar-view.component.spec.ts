@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testin
 
 import { ArService } from '../../services/ar.service';
 import { CameraPermissionService } from '../../services/camera-permission.service';
+import { FlashlightService } from '../../services/flashlight.service';
 import { ArViewComponent } from './ar-view.component';
 
 type ArWindow = Window & {
@@ -69,6 +70,14 @@ describe('ArViewComponent', () => {
             currentSchedule: signal(null),
             loading: signal(false),
             error: signal(null),
+          },
+        },
+        {
+          provide: FlashlightService,
+          useValue: {
+            enabled: signal(false),
+            error: signal(null),
+            toggle: jasmine.createSpy('toggleFlashlight').and.returnValue(Promise.resolve()),
           },
         },
       ],

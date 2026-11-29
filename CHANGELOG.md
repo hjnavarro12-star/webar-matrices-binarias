@@ -23,6 +23,8 @@ Versionado semántico: `vMAYOR.MENOR.PARCHE`
 - Paquete PBI-13 con quince marcadores principales, quince respaldos, etiquetas y PDFs de impresión a 15×15 cm.
 - Estado PBI-14 con mensaje guía armonizado y fade de entrada/salida de 180 ms para el overlay.
 - Caché PBI-15 por marcador, reutilización sin conexión, aviso offline y limpieza al destruir el servicio.
+- Branding PBI-16 con logo oficial de la Universidad del Pacífico y colores institucionales en el overlay.
+- Botón de flash PBI-16 con plugin nativo Android, alternativa web `torch`, estados accesibles y APK debug compilada.
 - A-Frame, AR.js, la fuente Exo2Bold y la calibración de cámara se empaquetan localmente para evitar fallos de CDN en Serveo y otros dispositivos.
 
 ### Corregido

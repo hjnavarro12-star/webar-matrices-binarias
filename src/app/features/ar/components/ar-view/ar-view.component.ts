@@ -11,6 +11,7 @@ import {
   inject,
 } from '@angular/core';
 
+import { FlashlightButtonComponent } from '../flashlight-button/flashlight-button.component';
 import { ScheduleOverlayComponent } from '../schedule-overlay/schedule-overlay.component';
 import { ArService } from '../../services/ar.service';
 import { CameraPermissionService } from '../../services/camera-permission.service';
@@ -42,7 +43,7 @@ type ArScene = HTMLElement & {
 @Component({
   selector: 'app-ar-view',
   standalone: true,
-  imports: [ScheduleOverlayComponent],
+  imports: [FlashlightButtonComponent, ScheduleOverlayComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   template: `
@@ -55,6 +56,7 @@ type ArScene = HTMLElement & {
       aria-live="polite"
       aria-atomic="true"
     >{{ statusMsg }}</div>
+    <app-flashlight-button />
     <app-schedule-overlay />
   `,
   styles: [`
