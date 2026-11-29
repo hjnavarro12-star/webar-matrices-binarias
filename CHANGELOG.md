@@ -20,6 +20,7 @@ Versionado semántico: `vMAYOR.MENOR.PARCHE`
 - API desplegada en Railway y colección Postman para health, Pattern, 404 y 400.
 - Seed PBI-11 con 45 horarios de prueba para quince salones, idempotente y verificado dos veces en Neon.
 - Endpoint PBI-12 `PUT /api/rooms/:id/schedule` con JWT de administrador, validación, transacción y pruebas Postman; desplegado en Railway y APK `1.0-pbi12` compilada.
+- Paquete PBI-13 con quince marcadores principales, quince respaldos, etiquetas y PDFs de impresión a 15×15 cm.
 
 ### Corregido
 - Banner de Angular en español con tildes Unicode y metaetiqueta UTF-8 existente.

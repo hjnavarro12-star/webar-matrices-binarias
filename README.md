@@ -123,6 +123,14 @@ También acepta barcodes legacy del 1 al 64. Devuelve `room`, `pattern_marker_id
 
 `npm run db:seed` carga 45 horarios de prueba deterministas, con tres horarios y tres materias distintas por cada uno de los quince salones. Es idempotente y no elimina horarios existentes.
 
+### Marcadores físicos (RA-PBI-13)
+
+```bash
+npm run pbi13:prepare
+```
+
+Genera `dist/pbi13/` con 15 principales, 15 respaldos, 15 etiquetas, PDFs a 15×15 cm, instrucciones, manifiesto y checksums. La impresión, laminado, colocación y validación en campus quedan pendientes.
+
 ### Actualizar horarios (RA-PBI-12)
 
 ```http
