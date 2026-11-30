@@ -14,7 +14,8 @@
     "cap:apk:debug": "npm run build && npx cap sync android && cd android && gradlew.bat assembleDebug",
     "cap:pbi05:prepare": "node scripts/prepare-pbi05.cjs",
     "pbi13:prepare": "node scripts/prepare-pbi13.cjs",
-    "cap:open": "npx cap open android"
+    "cap:open": "npx cap open android",
+    "informe:pdf": "node scripts/export-academic-document.cjs"
   },
   "dependencies": {
     "@angular/animations": "22.2.4",
@@ -49,7 +50,9 @@
     "karma-coverage": "~2.2.0",
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.1.0",
+    "marked": "^18.3.0",
     "pdfkit": "^0.21.0",
+    "puppeteer-core": "^25.19.0",
     "sass": "^1.80.0",
     "typescript": "~6.0.0"
   },

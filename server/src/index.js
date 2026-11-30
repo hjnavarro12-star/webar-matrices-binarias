@@ -8,6 +8,7 @@ const express = require('express');
 const cors = require('cors');
 
 const roomsRouter = require('./routes/rooms');
+const downloadsRouter = require('./routes/downloads');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -22,6 +23,7 @@ app.get('/api/health', (req, res) => {
 
 // Rutas
 app.use('/api/rooms', roomsRouter);
+app.use('/api/downloads', downloadsRouter);
 
 app.listen(PORT, () => {
   console.log(`[WebAR Server] Puerto ${PORT}`);

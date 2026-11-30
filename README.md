@@ -6,107 +6,185 @@ Programa de Ingeniería de Sistemas · Seminario de Actualización II · 2026
 
 ---
 
-## ¿Qué es este proyecto?
+## ¿Qué es WebAR?
 
-WebAR es una aplicación Android independiente que permite a cualquier persona apuntar el celular hacia la puerta de un salón de la Universidad del Pacífico y ver el horario de ese salón en pantalla, superpuesto sobre la cámara en tiempo real.
+WebAR es una aplicación Android que permite apuntar la cámara hacia un marcador Pattern colocado en la puerta de un salón y visualizar el horario semanal correspondiente sobre la imagen en tiempo real.
 
-Funciona mediante **marcadores Barcode** (matrices binarias impresas) pegados en cada puerta. La app reconoce el patrón único del marcador e inmediatamente consulta el horario correspondiente desde la base de datos.
+La aplicación no utiliza GPS, lectura de QR ni captura de fotografías. El marcador identifica el salón y la aplicación consulta el horario en una API REST conectada a PostgreSQL.
 
-> **Criterio de aprobación del profesor Lucio:**  
-> El profesor instala la APK, camina por los salones del bloque demo, apaga el celular, cambia de salón, lo enciende, y en cada puerta marcada aparece el horario correcto. Sin GPS, sin QR, sin tomar fotos.
+## Características principales
 
----
+- Detección de quince marcadores Pattern, del salón 101 al 305.
+- Overlay Ionic con horario semanal, materia y docente.
+- Consulta en tiempo real a Railway/Neon.
+- Caché offline del último horario por marcador.
+- Botón de flash para clases nocturnas o con poca iluminación.
+- Etiquetas AR estables, legibles y sin diacríticos.
+- Branding institucional de la Universidad del Pacífico.
+- APK release firmado y descarga pública mediante código QR.
 
 ## Equipo
 
 | Rol | Nombre | GitHub |
-|-----|--------|--------|
+|---|---|---|
 | Product Owner + Scrum Master | Harvi Jessy Navarro Gutierrez | hjnavarro12-star |
-| Frontend (Angular/Ionic/A-Frame) | Yeison Stiven Lozano Angulo | lozanoangulo |
-| Backend (Express/PostgreSQL) | Darwin Andrés Murillo Torres | dandresmurillo |
-| Mobile/QA (Capacitor/Android) | Isnildo Equia Perteaga | isnildoper20-droid |
-
----
+| Frontend AR | Yeison Stiven Lozano Angulo | lozanoangulo |
+| Backend | Darwin Andrés Murillo Torres | dandresmurillo |
+| Mobile y QA | Isnildo Equia Pertega | isnildoper20-droid |
 
 ## Stack tecnológico
 
 | Capa | Tecnología | Versión |
-|------|-----------|---------|
-| Detección RA | AR.js | 3.4.8 |
-| Motor de escena 3D/AR | A-Frame | 1.5.x |
-| Framework UI | Angular + Ionic | 21 + 8 |
+|---|---|---|
+| Framework UI | Angular + Ionic | 22.2.4 + 8 |
+| Detección AR | AR.js | 3.4.5 |
+| Motor 3D | A-Frame | 1.3.0 |
 | Empaquetado Android | Capacitor | 8 |
-| Lenguaje | TypeScript | 5.9 strict |
-| Estilos | SCSS | — |
-| Backend | Express + Node.js | 4.21 + LTS |
-| Base de datos | PostgreSQL | VPS propio |
-| Marcadores | Barcode 3x3_HAMMING63 | hasta 64 únicos |
+| Lenguaje | TypeScript | 6.0 strict |
+| Backend | Node.js + Express | 4.21 |
+| Base de datos | PostgreSQL en Neon | — |
+| Despliegue | Railway | Región US East |
+| Build Android | Gradle | 8.14.3 |
+| Pruebas | Jasmine, Karma, Node Test, Postman | — |
 
----
+## Arquitectura
+
+```text
+Cámara Android
+    ↓
+Capacitor WebView
+    ↓
+Angular / Ionic
+    ├── ArViewComponent
+    ├── ScheduleOverlayComponent
+    ├── ArService
+    └── FlashlightService
+    ↓
+A-Frame + AR.js
+    ↓
+API Express en Railway
+    ↓
+PostgreSQL en Neon
+```
+
+La escena AR se crea fuera de `NgZone`, usa `OnPush` y signals, y libera cámara, render loop y callbacks al destruirse.
+
+## Descarga del APK
+
+**APK final:** `webar-matrices-binarias-v1.0.apk`
+
+- Versión: `1.0` (`versionCode 7`).
+- Tamaño: 8 300 309 bytes.
+- SHA-256: `3474b8490b4366fc203244b7da0e2f522cbc2d18209fa2471d9646e5d3d1616e`.
+- Firma: APK Signature Scheme v2.
+- `minSdk`: 24.
+- `targetSdk`: 36.
+
+**Descarga directa:**
+
+<https://webar-matrices-binarias-production.up.railway.app/api/downloads/webar-matrices-binarias-v1.0.apk>
+
+**Código QR:**
+
+<https://webar-matrices-binarias-production.up.railway.app/api/downloads/qr>
+
+**Metadatos de entrega:**
+
+<https://webar-matrices-binarias-production.up.railway.app/api/downloads>
+
+El backend calcula el SHA-256 del archivo alojado y lo expone junto a la versión, el tamaño y las rutas de descarga.
+
+## Documento académico
+
+La entrega formal de PBI-18 se encuentra en `informe/`:
+
+- `informe/documento-profesor.md`
+- `informe/documento-profesor.pdf`
+- `informe/assets/`
+
+Para regenerar el PDF desde el Markdown:
+
+```bash
+npm run informe:pdf
+```
 
 ## Estructura del repositorio
 
-```
+```text
 WebAR/
-├── src/                         # Código fuente Angular + Ionic
-│   ├── app/
-│   │   └── features/
-│   │       └── ar/              # Módulo AR (a implementar en Sprint RA-1)
-│   │           ├── components/  # ArViewComponent, ScheduleOverlayComponent
-│   │           ├── services/    # ArService
-│   │           ├── models/      # Schedule, Room interfaces
-│   │           └── poc/         # index.html puro para prueba inicial
+├── src/
+│   ├── app/features/ar/
+│   │   ├── components/
+│   │   ├── services/
+│   │   └── models/
 │   └── assets/
-│       └── markers/             # SVG de marcadores Barcode para imprimir
-│
-├── server/                      # Backend Express + PostgreSQL
-│   └── src/
-│       └── routes/              # Rutas de la API (rooms, schedules)
-│
-├── .gitignore
-├── CHANGELOG.md
-├── LICENSE
-├── package.json                 # Dependencias del proyecto Angular/Ionic
-└── README.md
+│       ├── markers/
+│       └── vendor/
+├── server/
+│   ├── src/
+│   │   ├── routes/
+│   │   ├── migrate.js
+│   │   └── seed-rooms.js
+│   ├── test/
+│   └── public/downloads/
+├── android/
+├── scripts/
+├── dist/
+├── README.md
+└── CHANGELOG.md
 ```
-
----
-
-## Cronograma
-
-| Sprint | Período | Objetivo | Estado |
-|--------|---------|----------|--------|
-| Sprint RA-1 | 26 oct – 8 nov 2026 | APK detecta marcadores Barcode en celular físico | ⏳ En curso |
-| Sprint RA-2 | 9 nov – 22 nov 2026 | Overlay con horario real desde BD | ⏳ Pendiente |
-| Sprint RA-3 | 23 nov – 10 dic 2026 | APK firmado + marcadores en campus + demo | ⏳ Pendiente |
-
----
 
 ## Instalación y desarrollo
 
+### Requisitos
+
+- Node.js LTS.
+- npm.
+- Java 21.
+- Android SDK con `compileSdk 36`.
+- Gradle 8.14.3.
+- Chromium o Chrome para las pruebas Angular.
+
+### Frontend
+
 ```bash
-# Clonar e instalar dependencias
-git clone <repo-url>
-cd WebAR
 npm install
+npm start
+```
 
-# Desarrollo web local
-npm run start
+La aplicación queda disponible en `http://localhost:4200`.
 
-# Build para Android
+### Build web
+
+```bash
+npm run build:dev
+npm run build
+```
+
+### Android debug
+
+```bash
 npm run build
 npx cap sync android
-# Abrir Android Studio y generar APK
-
-# Si ya existe la copia local de Gradle, usarla sin descargarla a TEMP
 android/gradle-dist/gradle-8.14.3/bin/gradle.bat -p android assembleDebug
 ```
 
-La copia local de Gradle 8.14.3 se guarda en `android/gradle-dist/`, está ignorada por Git y permite compilar aunque se limpie la carpeta temporal del sistema.
+La copia local de Gradle se guarda en `android/gradle-dist/`, está ignorada por Git y evita depender de la carpeta temporal del sistema.
 
-### APK release firmado (RA-PBI-17)
+### Android release firmado
 
-Gradle busca las credenciales en `~/.android/webar-release.properties` o en la ruta indicada por `WEBAR_KEYSTORE_PROPERTIES`. El archivo debe contener `storeFile`, `storePassword`, `keyAlias` y `keyPassword`, y nunca debe subirse al repositorio.
+Gradle busca las credenciales en `~/.android/webar-release.properties` o en la ruta indicada por `WEBAR_KEYSTORE_PROPERTIES`.
+
+El archivo debe contener:
+
+```properties
+storeFile=C:/ruta/al/keystore.jks
+storePassword=...
+keyAlias=webar-release
+keyPassword=...
+```
+
+Nunca se deben subir el keystore ni las contraseñas al repositorio.
 
 ```bash
 npm run build
@@ -114,55 +192,137 @@ npx cap sync android
 android/gradle-dist/gradle-8.14.3/bin/gradle.bat -p android assembleRelease
 ```
 
-El APK firmado se genera en `android/app/build/outputs/apk/release/app-release.apk`.
+El APK se genera en `android/app/build/outputs/apk/release/app-release.apk`.
 
-### Backend (server/)
+## Backend
+
 ```bash
 cd server
 npm install
-# Configurar .env con PostgreSQL local o DATABASE_URL de Neon
+```
+
+Configurar `.env` con:
+
+- `DATABASE_URL` o parámetros `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`.
+- `DB_SSL=true` para Neon.
+- `JWT_SECRET` para habilitar el `PUT`.
+- `PUBLIC_BASE_URL` opcional; por defecto se usa el dominio de Railway.
+
+Comandos:
+
+```bash
 npm run migrate
 npm run db:seed
 npm run db:verify
 npm test
-npm run start
+npm start
 ```
 
-API desplegada: https://webar-matrices-binarias-production.up.railway.app
+La API queda disponible en `http://localhost:3001`.
 
-Endpoint de horarios:
+## API
+
+### Health
 
 ```http
-GET https://webar-matrices-binarias-production.up.railway.app/api/rooms/pattern-101/schedule
+GET /api/health
 ```
 
-También acepta barcodes legacy del 1 al 64. Devuelve `room`, `pattern_marker_id` y `schedule`.
+### Horario por marcador
 
-`npm run db:seed` carga 45 horarios de prueba deterministas, con tres horarios y tres materias distintas por cada uno de los quince salones. Es idempotente y no elimina horarios existentes.
-
-### Marcadores físicos (RA-PBI-13)
-
-```bash
-npm run pbi13:prepare
+```http
+GET /api/rooms/pattern-101/schedule
 ```
 
-Genera `dist/pbi13/` con 15 principales, 15 respaldos, 15 etiquetas, PDFs a 15×15 cm, instrucciones, manifiesto y checksums. La impresión, laminado, colocación y validación en campus quedan pendientes.
+Respuesta:
 
-### Actualizar horarios (RA-PBI-12)
+```json
+{
+  "room": {
+    "id": 1,
+    "name": "Salón 101",
+    "pattern_marker_id": "pattern-101",
+    "block": "Bloque 16",
+    "capacity": null
+  },
+  "schedule": [
+    {
+      "day": "lunes",
+      "start_time": "07:00",
+      "end_time": "09:00",
+      "subject": "Cálculo I",
+      "teacher": "Prof. García"
+    }
+  ]
+}
+```
+
+También se acepta un barcode legacy entre 1 y 64.
+
+### Actualizar horario
 
 ```http
 PUT /api/rooms/1/schedule
 Authorization: Bearer <JWT con role admin>
 Content-Type: application/json
-
-{ "schedule": [{ "day": "lunes", "start_time": "07:00", "end_time": "09:00", "subject": "Cálculo I", "teacher": "Prof. García" }] }
 ```
 
-Responde `200 { "updated": true }`. El reemplazo es transaccional, valida los campos y requiere `JWT_SECRET` configurado. La colección Postman incluye el `PUT`, la verificación posterior y el rechazo sin token; use `server/postman/webar-api-local.postman_environment.json` y complete `adminToken`.
+```json
+{
+  "schedule": [
+    {
+      "day": "lunes",
+      "start_time": "07:00",
+      "end_time": "09:00",
+      "subject": "Cálculo I",
+      "teacher": "Prof. García"
+    }
+  ]
+}
+```
 
-El `PUT` está desplegado en Railway y verificado públicamente. La APK debug actualizada está en `dist/pbi12/webar-pbi12-debug.apk` (`versionCode 6`, `versionName 1.0-pbi12`); consume los horarios de Railway/Neon en tiempo de ejecución.
+El reemplazo es transaccional, valida los campos y responde `200 { "updated": true }`.
 
----
+### Descarga del APK
+
+```http
+GET /api/downloads
+GET /api/downloads/webar-matrices-binarias-v1.0.apk
+GET /api/downloads/qr
+```
+
+## Marcadores físicos
+
+```bash
+npm run pbi13:prepare
+```
+
+Genera `dist/pbi13/` con quince marcadores principales, quince respaldos, etiquetas, PDFs a 15×15 cm, instrucciones, manifiesto y checksums.
+
+Recomendaciones:
+
+- Imprimir a 15×15 cm como mínimo.
+- No recortar el borde negro exterior.
+- Usar laminado mate y montaje rígido.
+- Evitar contraluz y reflejos.
+- Mantener una zona blanca amplia alrededor del marcador.
+
+## Pruebas
+
+```bash
+npm test
+cd server && npm test
+```
+
+La configuración `karma.conf.js` utiliza `ChromeHeadlessNoSandbox`. En equipos sin Chrome instalado, defina `CHROME_BIN` con la ruta de un navegador Chromium.
+
+## Estado actual
+
+- PBI-01 a PBI-17: implementación técnica y trazabilidad registradas.
+- Release Android 1.0: firmado, verificado e instalado en SM-A015M.
+- Backend: desplegado en Railway y conectado a Neon.
+- Descarga y QR del APK: públicos y verificados.
+- Pendiente de evidencia complementaria: segunda validación física en otro dispositivo Android y reemplazo de horarios de prueba por datos institucionales definitivos.
 
 ## Licencia
 
