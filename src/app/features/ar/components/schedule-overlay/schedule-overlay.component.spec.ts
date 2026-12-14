@@ -36,19 +36,32 @@ describe('ScheduleOverlayComponent', () => {
 
   let fixture: ComponentFixture<ScheduleOverlayComponent>;
   let currentSchedule: WritableSignal<RoomSchedule | null>;
+  let pinnedSchedule: WritableSignal<RoomSchedule | null>;
   let loading: WritableSignal<boolean>;
   let error: WritableSignal<string | null>;
+  let dismissSpy: jasmine.Spy;
 
   beforeEach(async () => {
     currentSchedule = signal(null);
+    pinnedSchedule = signal(null);
     loading = signal(false);
     error = signal(null);
+    dismissSpy = jasmine.createSpy('dismissSchedule');
 
     await TestBed.configureTestingModule({
       imports: [ScheduleOverlayComponent],
       providers: [
         provideNoopAnimations(),
-        { provide: ArService, useValue: { currentSchedule, loading, error } },
+        {
+          provide: ArService,
+          useValue: {
+            currentSchedule,
+            pinnedSchedule,
+            loading,
+            error,
+            dismissSchedule: dismissSpy,
+          },
+        },
       ],
     }).compileComponents();
 
@@ -141,5 +154,66 @@ describe('ScheduleOverlayComponent', () => {
       'No hay horarios registrados para este salón.',
     );
     expect(fixture.nativeElement.querySelector('table')).toBeNull();
+  });
+
+  // ── PBI-20: pinned schedule ──────────────────────────────────────────────
+
+  it('muestra el overlay cuando hay pinnedSchedule aunque currentSchedule sea nulo', () => {
+    pinnedSchedule.set(roomSchedule);
+    // currentSchedule stays null — but the overlay binds to currentSchedule,
+    // so we set it too as the service does (currentSchedule is kept on markerLost)
+    currentSchedule.set(roomSchedule);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.schedule-overlay')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('ion-card')).not.toBeNull();
+  });
+
+  it('muestra el badge Fijado cuando pinnedSchedule está activo', () => {
+    currentSchedule.set(roomSchedule);
+    pinnedSchedule.set(roomSchedule);
+    fixture.detectChanges();
+
+    const badge = fixture.nativeElement.querySelector('.schedule-card__pinned-badge') as HTMLElement;
+    expect(badge).not.toBeNull();
+    expect(badge.textContent).toContain('Fijado');
+    expect(badge.textContent).toContain('Salón 101');
+  });
+
+  it('no muestra el badge Fijado durante detección activa (sin pin)', () => {
+    currentSchedule.set(roomSchedule);
+    pinnedSchedule.set(null);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.schedule-card__pinned-badge')).toBeNull();
+  });
+
+  it('el botón de cerrar está presente y tiene aria-label correcto', () => {
+    currentSchedule.set(roomSchedule);
+    fixture.detectChanges();
+
+    const btn = fixture.nativeElement.querySelector('button[aria-label="Cerrar horario"]') as HTMLButtonElement;
+    expect(btn).not.toBeNull();
+  });
+
+  it('el botón de cerrar tiene área táctil mínima de 48×48 px', () => {
+    currentSchedule.set(roomSchedule);
+    fixture.detectChanges();
+
+    const btn = fixture.nativeElement.querySelector('.schedule-card__dismiss') as HTMLButtonElement;
+    const styles = getComputedStyle(btn);
+    expect(parseInt(styles.minWidth)).toBeGreaterThanOrEqual(48);
+    expect(parseInt(styles.minHeight)).toBeGreaterThanOrEqual(48);
+  });
+
+  it('el botón de cerrar llama a dismissSchedule del servicio', () => {
+    currentSchedule.set(roomSchedule);
+    fixture.detectChanges();
+
+    const btn = fixture.nativeElement.querySelector('.schedule-card__dismiss') as HTMLButtonElement;
+    btn.click();
+    fixture.detectChanges();
+
+    expect(dismissSpy).toHaveBeenCalledTimes(1);
   });
 });

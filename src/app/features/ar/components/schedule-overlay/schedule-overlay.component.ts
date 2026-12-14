@@ -52,13 +52,28 @@ export const OVERLAY_FADE_MS = 180;
 
         <ion-card class="schedule-card">
           <ion-card-header>
-            <ion-card-title>{{ roomSchedule.room.name }}</ion-card-title>
-            <p class="schedule-card__meta">
-              {{ roomSchedule.room.block }}
-              @if (roomSchedule.room.capacity) {
-                · Capacidad: {{ roomSchedule.room.capacity }}
-              }
-            </p>
+            <div class="schedule-card__header-row">
+              <div class="schedule-card__header-text">
+                <ion-card-title>{{ roomSchedule.room.name }}</ion-card-title>
+                <p class="schedule-card__meta">
+                  {{ roomSchedule.room.block }}
+                  @if (roomSchedule.room.capacity) {
+                    · Capacidad: {{ roomSchedule.room.capacity }}
+                  }
+                </p>
+                @if (pinned()) {
+                  <span class="schedule-card__pinned-badge" role="status" aria-live="polite">
+                    📌 Fijado — {{ roomSchedule.room.name }}
+                  </span>
+                }
+              </div>
+              <button
+                class="schedule-card__dismiss"
+                type="button"
+                aria-label="Cerrar horario"
+                (click)="dismiss()"
+              >✕</button>
+            </div>
           </ion-card-header>
 
           <ion-card-content>
@@ -210,6 +225,53 @@ export const OVERLAY_FADE_MS = 180;
       padding: 2px 4px 10px;
     }
 
+    .schedule-card__header-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      /* 76px reserved on the right for flash button, 48px for dismiss button */
+      padding-right: 0;
+    }
+
+    .schedule-card__header-text {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .schedule-card__dismiss {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      /* Minimum 48×48 touch target */
+      min-width: 48px;
+      min-height: 48px;
+      padding: 0;
+      color: #d7e5ec;
+      background: transparent;
+      border: none;
+      border-radius: 50%;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      touch-action: manipulation;
+      /* Keep clear of flash button (76px from right edge of overlay) */
+      margin-right: calc(76px - 48px);
+    }
+
+    .schedule-card__dismiss:hover,
+    .schedule-card__dismiss:focus-visible {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.12);
+      outline: none;
+    }
+
+    .schedule-card__dismiss:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+
     .schedule-card ion-card-title {
       color: #fff;
       font-size: clamp(22px, 6vw, 28px);
@@ -222,6 +284,19 @@ export const OVERLAY_FADE_MS = 180;
       color: #d7e5ec;
       font-size: 14px;
       line-height: 1.35;
+    }
+
+    .schedule-card__pinned-badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 10px;
+      color: #fff4bd;
+      background: rgba(232, 200, 67, 0.18);
+      border: 1px solid rgba(232, 200, 67, 0.45);
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.3;
     }
 
     .schedule-card ion-card-content {
@@ -315,6 +390,10 @@ export const OVERLAY_FADE_MS = 180;
       td {
         padding: 8px 5px;
       }
+
+      .schedule-card__dismiss {
+        margin-right: 0;
+      }
     }
 
     @media (max-height: 560px) {
@@ -331,7 +410,7 @@ export const OVERLAY_FADE_MS = 180;
   `],
 })
 export class ScheduleOverlayComponent {
-  private readonly arService = inject(ArService);
+  protected readonly arService = inject(ArService);
 
   protected readonly dayLabels: Record<ScheduleEntry['day'], string> = {
     lunes: 'Lunes',
@@ -345,4 +424,9 @@ export class ScheduleOverlayComponent {
   protected readonly schedule = this.arService.currentSchedule;
   protected readonly loading = this.arService.loading;
   protected readonly error = this.arService.error;
+  protected readonly pinned = this.arService.pinnedSchedule;
+
+  protected dismiss(): void {
+    this.arService.dismissSchedule();
+  }
 }

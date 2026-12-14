@@ -18,6 +18,8 @@ export class ArService implements OnDestroy {
 
   readonly currentSchedule = signal<RoomSchedule | null>(null);
   readonly detectedRoom = signal<Room | null>(null);
+  readonly pinnedSchedule = signal<RoomSchedule | null>(null);
+  readonly pinnedRoom = signal<Room | null>(null);
   private readonly loadingState = signal(false);
   private readonly errorState = signal<string | null>(null);
 
@@ -50,6 +52,12 @@ export class ArService implements OnDestroy {
       const markerId = `pattern-${salon}`;
       const cached = this.cache.get(markerId);
 
+      // If the new marker is different from the pinned one, clear the pin
+      if (this.pinnedRoom()?.pattern_marker_id !== markerId) {
+        this.pinnedSchedule.set(null);
+        this.pinnedRoom.set(null);
+      }
+
       this.activeMarkerId = markerId;
       this.errorState.set(null);
       this.loadingState.set(true);
@@ -62,12 +70,34 @@ export class ArService implements OnDestroy {
   markerLost(): void {
     this.ngZone.runOutsideAngular(() => {
       this.activeMarkerId = null;
+      // Cancel any in-flight HTTP request
+      this.detections.next(null);
+
+      const current = this.currentSchedule();
+      if (current) {
+        // Pin the loaded schedule so the user can keep reading it
+        this.pinnedSchedule.set(current);
+        this.pinnedRoom.set(current.room);
+        // currentSchedule stays set so the overlay keeps showing the data
+      } else {
+        // Nothing loaded yet — clear everything
+        this.currentSchedule.set(null);
+        this.detectedRoom.set(null);
+        this.pinnedSchedule.set(null);
+        this.pinnedRoom.set(null);
+      }
+
       this.loadingState.set(false);
       this.errorState.set(null);
-      this.currentSchedule.set(null);
-      this.detectedRoom.set(null);
-      this.detections.next(null);
     });
+  }
+
+  dismissSchedule(): void {
+    this.currentSchedule.set(null);
+    this.detectedRoom.set(null);
+    this.pinnedSchedule.set(null);
+    this.pinnedRoom.set(null);
+    this.errorState.set(null);
   }
 
   private fetchSchedule(markerId: string): Observable<RoomSchedule> {

@@ -52,6 +52,8 @@ describe('ArService', () => {
     expect(service.detectedRoom()).toBeNull();
     expect(service.loading()).toBeFalse();
     expect(service.error()).toBeNull();
+    expect(service.pinnedSchedule()).toBeNull();
+    expect(service.pinnedRoom()).toBeNull();
   });
 
   it('precalienta Railway una sola vez y deja el salón 101 en caché', () => {
@@ -87,7 +89,7 @@ describe('ArService', () => {
     expect(service.error()).toBeNull();
   });
 
-  it('cancela la consulta y limpia las señales cuando se pierde el marcador', () => {
+  it('cancela la consulta y limpia las señales cuando se pierde el marcador sin datos cargados', () => {
     service.markerFound('101');
     const request = httpMock.expectOne(`${endpoint}/pattern-101/schedule`);
 
@@ -98,6 +100,39 @@ describe('ArService', () => {
     expect(service.detectedRoom()).toBeNull();
     expect(service.loading()).toBeFalse();
     expect(service.error()).toBeNull();
+    expect(service.pinnedSchedule()).toBeNull();
+    expect(service.pinnedRoom()).toBeNull();
+  });
+
+  it('fija el horario al perder el marcador cuando hay datos cargados (pinnedSchedule)', () => {
+    service.markerFound('101');
+    httpMock.expectOne(`${endpoint}/pattern-101/schedule`).flush(schedule101);
+    expect(service.currentSchedule()).toEqual(schedule101);
+
+    service.markerLost();
+
+    // currentSchedule stays set so the overlay keeps showing
+    expect(service.currentSchedule()).toEqual(schedule101);
+    expect(service.pinnedSchedule()).toEqual(schedule101);
+    expect(service.pinnedRoom()).toEqual(schedule101.room);
+    expect(service.loading()).toBeFalse();
+    expect(service.error()).toBeNull();
+  });
+
+  it('limpia el pin cuando markerFound detecta un salón diferente al pinned', () => {
+    // Pin salón 101
+    service.markerFound('101');
+    httpMock.expectOne(`${endpoint}/pattern-101/schedule`).flush(schedule101);
+    service.markerLost();
+    expect(service.pinnedSchedule()).toEqual(schedule101);
+
+    // Now detect a different room
+    service.markerFound('201');
+    expect(service.pinnedSchedule()).toBeNull();
+    expect(service.pinnedRoom()).toBeNull();
+
+    httpMock.expectOne(`${endpoint}/pattern-201/schedule`).flush(schedule201);
+    expect(service.currentSchedule()).toEqual(schedule201);
   });
 
   it('cancela la consulta anterior cuando cambia el salón detectado', () => {
@@ -197,5 +232,22 @@ describe('ArService', () => {
     });
     expect(service.currentSchedule()).toBeNull();
     expect(service.error()).toBe('Sin conexión. No se pudo cargar el horario.');
+  });
+
+  it('dismissSchedule limpia todas las señales', () => {
+    service.markerFound('101');
+    httpMock.expectOne(`${endpoint}/pattern-101/schedule`).flush(schedule101);
+    service.markerLost();
+    // Now pinnedSchedule is set, currentSchedule is set
+    expect(service.currentSchedule()).toEqual(schedule101);
+    expect(service.pinnedSchedule()).toEqual(schedule101);
+
+    service.dismissSchedule();
+
+    expect(service.currentSchedule()).toBeNull();
+    expect(service.detectedRoom()).toBeNull();
+    expect(service.pinnedSchedule()).toBeNull();
+    expect(service.pinnedRoom()).toBeNull();
+    expect(service.error()).toBeNull();
   });
 });
