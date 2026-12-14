@@ -36,6 +36,9 @@ function mapRoomSchedule(rows) {
         end_time: row.end_time,
         subject: row.subject,
         teacher: row.teacher,
+        teacher_email: row.teacher_email ?? null,
+        group_name: row.group_name ?? null,
+        credits: row.credits ?? null,
       }));
 
   return { room, schedule };
@@ -107,12 +110,39 @@ function validateSchedule(body) {
       return { error: `El docente del registro ${index + 1} no es válido.` };
     }
 
+    let teacher_email = null;
+    if (entry.teacher_email != null) {
+      if (typeof entry.teacher_email !== 'string' || entry.teacher_email.length > 200) {
+        return { error: `El correo del docente en el registro ${index + 1} no es válido.` };
+      }
+      teacher_email = entry.teacher_email;
+    }
+
+    let group_name = null;
+    if (entry.group_name != null) {
+      if (typeof entry.group_name !== 'string' || entry.group_name.length > 50) {
+        return { error: `El nombre del grupo en el registro ${index + 1} no es válido.` };
+      }
+      group_name = entry.group_name;
+    }
+
+    let credits = null;
+    if (entry.credits != null) {
+      if (!Number.isInteger(entry.credits) || entry.credits < 1 || entry.credits > 20) {
+        return { error: `Los créditos del registro ${index + 1} deben ser un entero entre 1 y 20.` };
+      }
+      credits = entry.credits;
+    }
+
     schedule.push({
       day: entry.day,
       start_time: entry.start_time,
       end_time: entry.end_time,
       subject: entry.subject.trim(),
       teacher: entry.teacher.trim(),
+      teacher_email,
+      group_name,
+      credits,
     });
   }
 
@@ -127,14 +157,17 @@ function buildScheduleInsert(roomId, schedule) {
     entry.end_time,
     entry.subject,
     entry.teacher,
+    entry.teacher_email,
+    entry.group_name,
+    entry.credits,
   ]);
   const placeholders = schedule.map((_, index) => {
-    const offset = index * 6;
-    return `($${offset + 1}, $${offset + 2}, $${offset + 3}, $${offset + 4}, $${offset + 5}, $${offset + 6})`;
+    const offset = index * 9;
+    return `($${offset + 1}, $${offset + 2}, $${offset + 3}, $${offset + 4}, $${offset + 5}, $${offset + 6}, $${offset + 7}, $${offset + 8}, $${offset + 9})`;
   }).join(', ');
 
   return {
-    text: `INSERT INTO schedules (room_id, day, start_time, end_time, subject, teacher)
+    text: `INSERT INTO schedules (room_id, day, start_time, end_time, subject, teacher, teacher_email, group_name, credits)
            VALUES ${placeholders}`,
     values,
   };
@@ -162,7 +195,10 @@ router.get('/:marker_id/schedule', async (req, res) => {
         to_char(s.start_time, 'HH24:MI') AS start_time,
         to_char(s.end_time, 'HH24:MI') AS end_time,
         s.subject,
-        s.teacher
+        s.teacher,
+        s.teacher_email,
+        s.group_name,
+        s.credits
       FROM rooms r
       LEFT JOIN schedules s ON s.room_id = r.id
       WHERE r.${marker.column} = $1

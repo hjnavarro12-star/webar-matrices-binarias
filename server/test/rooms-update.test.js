@@ -35,7 +35,7 @@ function createClient({ roomExists = true, failAt = '' } = {}) {
       if (text === 'BEGIN' || text === 'COMMIT' || text === 'ROLLBACK') return { rowCount: 0, rows: [] };
       if (text.includes('FOR UPDATE')) return { rowCount: roomExists ? 1 : 0, rows: roomExists ? [{ id: 1 }] : [] };
       if (text.startsWith('DELETE FROM schedules')) return { rowCount: 3, rows: [] };
-      if (text.startsWith('INSERT INTO schedules')) return { rowCount: params.length / 6, rows: [] };
+      if (text.startsWith('INSERT INTO schedules')) return { rowCount: params.length / 9, rows: [] };
       throw new Error(`Consulta inesperada: ${text}`);
     },
     release() {
@@ -98,7 +98,7 @@ test('actualiza el horario en una transacción y responde updated true', async (
   assert.equal(client.wasReleased(), true);
 
   const insert = client.queries.find(query => query.text.startsWith('INSERT INTO schedules'));
-  assert.deepEqual(insert.params, [1, 'lunes', '07:00', '09:00', 'Cálculo I', 'Prof. García']);
+  assert.deepEqual(insert.params, [1, 'lunes', '07:00', '09:00', 'Cálculo I', 'Prof. García', null, null, null]);
 });
 
 test('rechaza el PUT sin token y no abre conexión', async () => {
@@ -195,4 +195,72 @@ test('permite vaciar el horario sin ejecutar INSERT', async () => {
   assert.ok(client.queries.some(query => query.text.startsWith('DELETE FROM schedules')));
   assert.equal(client.queries.some(query => query.text.startsWith('INSERT INTO schedules')), false);
   assert.ok(client.queries.some(query => query.text === 'COMMIT'));
+});
+
+test('acepta y persiste los tres campos opcionales de detalle', async () => {
+  const client = createClient();
+  const result = await request(client, {
+    token: adminToken(),
+    body: {
+      schedule: [{
+        ...schedule[0],
+        teacher_email: 'garcia@unipacifico.edu.co',
+        group_name: 'Grupo A',
+        credits: 3,
+      }],
+    },
+  });
+
+  assert.equal(result.status, 200);
+  assert.deepEqual(result.body, { updated: true });
+  const insert = client.queries.find(query => query.text.startsWith('INSERT INTO schedules'));
+  assert.deepEqual(insert.params, [
+    1, 'lunes', '07:00', '09:00', 'Cálculo I', 'Prof. García',
+    'garcia@unipacifico.edu.co', 'Grupo A', 3,
+  ]);
+});
+
+test('rechaza credits fuera del rango 1-20', async () => {
+  const client = createClient();
+  const result = await request(client, {
+    token: adminToken(),
+    body: { schedule: [{ ...schedule[0], credits: 25 }] },
+  });
+
+  assert.equal(result.status, 400);
+  assert.match(result.body.error, /créditos/);
+  assert.equal(result.connectMock.mock.callCount(), 0);
+});
+
+test('rechaza credits igual a 0', async () => {
+  const client = createClient();
+  const result = await request(client, {
+    token: adminToken(),
+    body: { schedule: [{ ...schedule[0], credits: 0 }] },
+  });
+
+  assert.equal(result.status, 400);
+  assert.match(result.body.error, /créditos/);
+  assert.equal(result.connectMock.mock.callCount(), 0);
+});
+
+test('rechaza teacher_email con más de 200 caracteres', async () => {
+  const client = createClient();
+  const result = await request(client, {
+    token: adminToken(),
+    body: { schedule: [{ ...schedule[0], teacher_email: 'a'.repeat(201) }] },
+  });
+
+  assert.equal(result.status, 400);
+  assert.match(result.body.error, /correo/);
+  assert.equal(result.connectMock.mock.callCount(), 0);
+});
+
+test('acepta campos opcionales omitidos y los persiste como null', async () => {
+  const client = createClient();
+  const result = await request(client, { token: adminToken() });
+
+  assert.equal(result.status, 200);
+  const insert = client.queries.find(query => query.text.startsWith('INSERT INTO schedules'));
+  assert.deepEqual(insert.params, [1, 'lunes', '07:00', '09:00', 'Cálculo I', 'Prof. García', null, null, null]);
 });

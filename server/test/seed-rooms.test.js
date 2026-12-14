@@ -76,9 +76,9 @@ test('define tres horarios y tres materias distintas para cada salón', () => {
 
 test('construye un INSERT parametrizado que no duplica horarios existentes', () => {
   const seed = buildScheduleSeedQuery();
-  assert.equal(seed.values.length, 270);
-  assert.equal((seed.text.match(/\$\d+/g) || []).length, 270);
-  assert.ok(seed.text.includes('$270'));
+  assert.equal(seed.values.length, 405);
+  assert.equal((seed.text.match(/\$\d+/g) || []).length, 405);
+  assert.ok(seed.text.includes('$405'));
   assert.match(seed.text, /JOIN rooms r ON r\.pattern_marker_id = seed\.pattern_marker_id/);
   assert.match(seed.text, /WHERE NOT EXISTS/);
   assert.doesNotMatch(seed.text, /DELETE FROM/i);

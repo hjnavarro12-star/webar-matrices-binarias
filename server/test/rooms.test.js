@@ -19,6 +19,9 @@ const roomRow = {
   end_time: '09:00',
   subject: 'Cálculo I',
   teacher: 'Prof. García',
+  teacher_email: 'garcia@unipacifico.edu.co',
+  group_name: 'Grupo A',
+  credits: 3,
 };
 
 async function request(path, queryImplementation) {
@@ -65,6 +68,9 @@ test('consulta un salón Pattern y devuelve el contrato de horario', async () =>
       end_time: '09:00',
       subject: 'Cálculo I',
       teacher: 'Prof. García',
+      teacher_email: 'garcia@unipacifico.edu.co',
+      group_name: 'Grupo A',
+      credits: 3,
     }],
   });
   assert.match(result.queryMock.mock.calls[0].arguments[0], /WHERE r\.pattern_marker_id = \$1/);
@@ -109,6 +115,18 @@ test('devuelve una lista vacía cuando el salón no tiene horarios', async () =>
 
   assert.equal(result.status, 200);
   assert.deepEqual(result.body.schedule, []);
+});
+
+test('devuelve null en campos opcionales cuando no están presentes', async () => {
+  const result = await request('/api/rooms/pattern-101/schedule', async () => ({
+    rowCount: 1,
+    rows: [{ ...roomRow, teacher_email: null, group_name: null, credits: null }],
+  }));
+
+  assert.equal(result.status, 200);
+  assert.deepEqual(result.body.schedule[0].teacher_email, null);
+  assert.deepEqual(result.body.schedule[0].group_name, null);
+  assert.deepEqual(result.body.schedule[0].credits, null);
 });
 
 test('oculta detalles internos cuando falla la consulta', async () => {

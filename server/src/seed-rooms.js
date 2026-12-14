@@ -3,12 +3,12 @@ const { SALONES, buildSeedQuery } = require('./migrate');
 
 const ADVISORY_LOCK_ID = 7342202;
 const SUBJECTS = [
-  { subject: 'Cálculo I', teacher: 'Prof. García' },
-  { subject: 'Física II', teacher: 'Prof. Martínez' },
-  { subject: 'Programación I', teacher: 'Prof. Rodríguez' },
-  { subject: 'Álgebra Lineal', teacher: 'Prof. López' },
-  { subject: 'Bases de Datos', teacher: 'Prof. Ramírez' },
-  { subject: 'Inglés Técnico', teacher: 'Prof. Torres' },
+  { subject: 'Cálculo I', teacher: 'Prof. García', teacher_email: 'garcia@unipacifico.edu.co', group_name: 'Grupo A', credits: 3 },
+  { subject: 'Física II', teacher: 'Prof. Martínez', teacher_email: 'martinez@unipacifico.edu.co', group_name: 'Grupo B', credits: 4 },
+  { subject: 'Programación I', teacher: 'Prof. Rodríguez', teacher_email: null, group_name: 'Grupo C', credits: 3 },
+  { subject: 'Álgebra Lineal', teacher: 'Prof. López', teacher_email: 'lopez@unipacifico.edu.co', group_name: null, credits: 4 },
+  { subject: 'Bases de Datos', teacher: 'Prof. Ramírez', teacher_email: 'ramirez@unipacifico.edu.co', group_name: 'Grupo A', credits: 3 },
+  { subject: 'Inglés Técnico', teacher: 'Prof. Torres', teacher_email: null, group_name: null, credits: null },
 ];
 const SLOTS = [
   { day: 'lunes', start_time: '07:00', end_time: '09:00' },
@@ -35,17 +35,20 @@ function buildScheduleSeedQuery() {
     entry.end_time,
     entry.subject,
     entry.teacher,
+    entry.teacher_email,
+    entry.group_name,
+    entry.credits,
   ]);
   const placeholders = SCHEDULE_SEED.map((_, index) => {
-    const offset = index * 6;
-    return `($${offset + 1}::varchar, $${offset + 2}::varchar, $${offset + 3}::time, $${offset + 4}::time, $${offset + 5}::varchar, $${offset + 6}::varchar)`;
+    const offset = index * 9;
+    return `($${offset + 1}::varchar, $${offset + 2}::varchar, $${offset + 3}::time, $${offset + 4}::time, $${offset + 5}::varchar, $${offset + 6}::varchar, $${offset + 7}::varchar, $${offset + 8}::varchar, $${offset + 9}::smallint)`;
   }).join(', ');
 
   return {
-    text: `INSERT INTO schedules (room_id, day, start_time, end_time, subject, teacher)
-           SELECT r.id, seed.day, seed.start_time, seed.end_time, seed.subject, seed.teacher
+    text: `INSERT INTO schedules (room_id, day, start_time, end_time, subject, teacher, teacher_email, group_name, credits)
+           SELECT r.id, seed.day, seed.start_time, seed.end_time, seed.subject, seed.teacher, seed.teacher_email, seed.group_name, seed.credits
            FROM (VALUES ${placeholders}) AS seed(
-             pattern_marker_id, day, start_time, end_time, subject, teacher
+             pattern_marker_id, day, start_time, end_time, subject, teacher, teacher_email, group_name, credits
            )
            JOIN rooms r ON r.pattern_marker_id = seed.pattern_marker_id
            WHERE NOT EXISTS (
