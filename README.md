@@ -16,6 +16,9 @@ La aplicación no utiliza GPS, lectura de QR ni captura de fotografías. El marc
 
 - Detección de quince marcadores Pattern, del salón 101 al 305.
 - Overlay Ionic con horario semanal, materia y docente.
+- **Horario fijo al perder el marcador** — el overlay permanece visible hasta cerrarlo con ✕.
+- **Detalle por materia** — cada fila del horario es tocable y abre el detalle del docente.
+- **Salones cercanos** — al detectar un salón aparecen los otros cuatro del mismo pasillo.
 - Consulta en tiempo real a Railway/Neon.
 - Caché offline del último horario por marcador.
 - Botón de flash para clases nocturnas o con poca iluminación.
@@ -71,18 +74,18 @@ La escena AR se crea fuera de `NgZone`, usa `OnPush` y signals, y libera cámara
 
 ## Descarga del APK
 
-**APK final:** `webar-matrices-binarias-v1.0.apk`
+**APK final:** `webar-matrices-binarias-v1.1.apk`
 
-- Versión: `1.0` (`versionCode 7`).
-- Tamaño: 8 300 309 bytes.
-- SHA-256: `3474b8490b4366fc203244b7da0e2f522cbc2d18209fa2471d9646e5d3d1616e`.
+- Versión: `1.1` (`versionCode 8`).
+- Tamaño: 8 301 977 bytes.
+- SHA-256: `3223374a46eae2da3977fc30889da29d6d5fc7f58258d100d25e1d0f59c2d46a`.
 - Firma: APK Signature Scheme v2.
 - `minSdk`: 24.
 - `targetSdk`: 36.
 
 **Descarga directa:**
 
-<https://webar-matrices-binarias-production.up.railway.app/api/downloads/webar-matrices-binarias-v1.0.apk>
+<https://webar-matrices-binarias-production.up.railway.app/api/downloads/webar-matrices-binarias-v1.1.apk>
 
 **Código QR:**
 
@@ -259,6 +262,16 @@ Respuesta:
 
 También se acepta un barcode legacy entre 1 y 64.
 
+Los campos `teacher_email`, `group_name` y `credits` son opcionales y pueden ser `null`.
+
+### Salones cercanos
+
+```http
+GET /api/rooms/pattern-103/nearby
+```
+
+Devuelve el pasillo completo del piso y los cuatro salones adyacentes al consultado.
+
 ### Actualizar horario
 
 ```http
@@ -287,7 +300,7 @@ El reemplazo es transaccional, valida los campos y responde `200 { "updated": tr
 
 ```http
 GET /api/downloads
-GET /api/downloads/webar-matrices-binarias-v1.0.apk
+GET /api/downloads/webar-matrices-binarias-v1.1.apk
 GET /api/downloads/qr
 ```
 
@@ -318,8 +331,9 @@ La configuración `karma.conf.js` utiliza `ChromeHeadlessNoSandbox`. En equipos 
 
 ## Estado actual
 
-- PBI-01 a PBI-17: implementación técnica y trazabilidad registradas.
-- Release Android 1.0: firmado, verificado e instalado en SM-A015M.
+- PBI-01 a PBI-22: implementación técnica y trazabilidad registradas.
+- Release Android 1.1: firmado, verificado e instalado en SM-A015M.
+- Novedades v1.1: horario fijo al perder el marcador, detalle del docente por materia y sección de salones cercanos por pasillo.
 - Backend: desplegado en Railway y conectado a Neon.
 - Descarga y QR del APK: públicos y verificados.
 - Pendiente de evidencia complementaria: segunda validación física en otro dispositivo Android y reemplazo de horarios de prueba por datos institucionales definitivos.

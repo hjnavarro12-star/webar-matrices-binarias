@@ -7,6 +7,26 @@ Versionado semántico: `vMAYOR.MENOR.PARCHE`.
 
 ---
 
+## [1.1.0] — 2026-12-14
+
+### Agregado
+
+- Horario fijo al perder el marcador PBI-20: el overlay permanece visible aunque la cámara deje de apuntar al marcador, con badge "📌 Fijado" y botón ✕ para cerrar manualmente.
+- Detalle del docente por materia PBI-21: cada fila de la tabla de horario es tocable y abre un panel con docente, correo, grupo y créditos.
+- Columnas `teacher_email`, `group_name` y `credits` en la tabla `schedules` de Neon (migración `002_schedule_detail`).
+- Seed actualizado con datos de prueba para los nuevos campos.
+- Salones cercanos por pasillo PBI-22: sección "También en este pasillo:" con chips tocables para los cuatro salones adyacentes del mismo piso.
+- Endpoint `GET /api/rooms/:marker_id/nearby` con topología estática de los tres pisos del Bloque 16.
+- APK release v1.1 (`versionCode 8`), firmado, verificado e instalable sobre la v1.0.
+- Descarga pública actualizada a `webar-matrices-binarias-v1.1.apk`.
+
+### Corregido
+
+- Los salones cercanos permanecen visibles cuando el horario queda fijado.
+- `dismissSchedule()` limpia el pin y los salones cercanos en un solo gesto.
+
+---
+
 ## [1.0.0] — 2026-11-29
 
 ### Agregado
