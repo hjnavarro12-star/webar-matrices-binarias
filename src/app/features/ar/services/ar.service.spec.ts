@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { NgZone } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { RoomSchedule } from '../models/schedule.model';
+import { NearbyResponse, NearbyRoom, RoomSchedule } from '../models/schedule.model';
 import { ArService } from './ar.service';
 
 describe('ArService', () => {
@@ -31,6 +31,23 @@ describe('ArService', () => {
     room: { ...schedule101.room, id: 2, name: 'Salón 201', pattern_marker_id: 'pattern-201' },
     schedule: [],
   };
+  const nearby101: NearbyResponse = {
+    current: 'pattern-101',
+    floor: 1,
+    corridor: [
+      { pattern_marker_id: 'pattern-101', name: 'Salón 101', position: 1 },
+      { pattern_marker_id: 'pattern-102', name: 'Salón 102', position: 2 },
+      { pattern_marker_id: 'pattern-103', name: 'Salón 103', position: 3 },
+      { pattern_marker_id: 'pattern-104', name: 'Salón 104', position: 4 },
+      { pattern_marker_id: 'pattern-105', name: 'Salón 105', position: 5 },
+    ],
+    nearby: [
+      { pattern_marker_id: 'pattern-102', name: 'Salón 102', position: 2 },
+      { pattern_marker_id: 'pattern-103', name: 'Salón 103', position: 3 },
+      { pattern_marker_id: 'pattern-104', name: 'Salón 104', position: 4 },
+      { pattern_marker_id: 'pattern-105', name: 'Salón 105', position: 5 },
+    ],
+  };
 
   let service: ArService;
   let httpMock: HttpTestingController;
@@ -44,6 +61,10 @@ describe('ArService', () => {
   });
 
   afterEach(() => {
+    // Drain any outstanding nearby requests fired in parallel by markerFound
+    httpMock.match(req => req.url.includes('/nearby')).forEach(r =>
+      r.flush({ current: '', floor: 1, corridor: [], nearby: [] })
+    );
     httpMock.verify();
   });
 
@@ -54,6 +75,7 @@ describe('ArService', () => {
     expect(service.error()).toBeNull();
     expect(service.pinnedSchedule()).toBeNull();
     expect(service.pinnedRoom()).toBeNull();
+    expect(service.nearbyRooms()).toEqual([]);
   });
 
   it('precalienta Railway una sola vez y deja el salón 101 en caché', () => {
@@ -249,5 +271,45 @@ describe('ArService', () => {
     expect(service.pinnedSchedule()).toBeNull();
     expect(service.pinnedRoom()).toBeNull();
     expect(service.error()).toBeNull();
+  });
+
+  // ── PBI-22: salones cercanos ──────────────────────────────────────────────
+
+  it('nearbyRooms inicia vacío', () => {
+    expect(service.nearbyRooms()).toEqual([]);
+  });
+
+  it('markerFound dispara fetchNearby y actualiza nearbyRooms', () => {
+    service.markerFound('101');
+    httpMock.expectOne(`${endpoint}/pattern-101/schedule`).flush(schedule101);
+
+    const nearbyReq = httpMock.expectOne(`${endpoint}/pattern-101/nearby`);
+    nearbyReq.flush(nearby101);
+
+    expect(service.nearbyRooms()).toEqual(nearby101.nearby);
+  });
+
+  it('markerLost NO limpia nearbyRooms — siguen visibles con el horario fijado', () => {
+    service.markerFound('101');
+    httpMock.expectOne(`${endpoint}/pattern-101/schedule`).flush(schedule101);
+    httpMock.expectOne(`${endpoint}/pattern-101/nearby`).flush(nearby101);
+
+    expect(service.nearbyRooms()).toEqual(nearby101.nearby);
+
+    service.markerLost();
+
+    expect(service.nearbyRooms()).toEqual(nearby101.nearby);
+  });
+
+  it('dismissSchedule limpia nearbyRooms', () => {
+    service.markerFound('101');
+    httpMock.expectOne(`${endpoint}/pattern-101/schedule`).flush(schedule101);
+    httpMock.expectOne(`${endpoint}/pattern-101/nearby`).flush(nearby101);
+
+    expect(service.nearbyRooms()).toEqual(nearby101.nearby);
+
+    service.dismissSchedule();
+
+    expect(service.nearbyRooms()).toEqual([]);
   });
 });

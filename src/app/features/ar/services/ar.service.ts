@@ -3,7 +3,7 @@ import { DestroyRef, Injectable, NgZone, OnDestroy, inject, signal } from '@angu
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { EMPTY, Observable, Subject, catchError, finalize, switchMap, tap } from 'rxjs';
 
-import { Room, RoomSchedule } from '../models/schedule.model';
+import { NearbyResponse, NearbyRoom, Room, RoomSchedule } from '../models/schedule.model';
 
 @Injectable({ providedIn: 'root' })
 export class ArService implements OnDestroy {
@@ -13,6 +13,7 @@ export class ArService implements OnDestroy {
   private readonly apiUrl = 'https://webar-matrices-binarias-production.up.railway.app';
   private readonly detections = new Subject<string | null>();
   private readonly cache = new Map<string, RoomSchedule>();
+  private readonly nearbyCache = new Map<string, NearbyRoom[]>();
   private activeMarkerId: string | null = null;
   private warmedUp = false;
 
@@ -20,6 +21,7 @@ export class ArService implements OnDestroy {
   readonly detectedRoom = signal<Room | null>(null);
   readonly pinnedSchedule = signal<RoomSchedule | null>(null);
   readonly pinnedRoom = signal<Room | null>(null);
+  readonly nearbyRooms = signal<NearbyRoom[]>([]);
   private readonly loadingState = signal(false);
   private readonly errorState = signal<string | null>(null);
 
@@ -35,6 +37,7 @@ export class ArService implements OnDestroy {
 
   ngOnDestroy(): void {
     this.cache.clear();
+    this.nearbyCache.clear();
   }
 
   warmup(): void {
@@ -64,6 +67,7 @@ export class ArService implements OnDestroy {
       this.currentSchedule.set(cached ?? null);
       this.detectedRoom.set(cached?.room ?? null);
       this.detections.next(markerId);
+      this.fetchNearby(markerId);
     });
   }
 
@@ -97,6 +101,7 @@ export class ArService implements OnDestroy {
     this.detectedRoom.set(null);
     this.pinnedSchedule.set(null);
     this.pinnedRoom.set(null);
+    this.nearbyRooms.set([]);
     this.errorState.set(null);
   }
 
@@ -134,6 +139,19 @@ export class ArService implements OnDestroy {
         }
       }),
     );
+  }
+
+  private fetchNearby(markerId: string): void {
+    if (this.nearbyCache.has(markerId)) {
+      this.nearbyRooms.set(this.nearbyCache.get(markerId)!);
+      return;
+    }
+    this.http.get<NearbyResponse>(`${this.apiUrl}/api/rooms/${markerId}/nearby`).pipe(
+      catchError(() => EMPTY),
+    ).subscribe(resp => {
+      this.nearbyCache.set(markerId, resp.nearby);
+      this.nearbyRooms.set(resp.nearby);
+    });
   }
 
   private messageFor(error: HttpErrorResponse): string {

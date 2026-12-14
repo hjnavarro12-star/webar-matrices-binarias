@@ -29,3 +29,16 @@ export interface RoomSchedule {
 }
 
 export type ArState = 'idle' | 'scanning' | 'detected' | 'loading' | 'error';
+
+export interface NearbyRoom {
+  pattern_marker_id: string;
+  name: string;
+  position: number;
+}
+
+export interface NearbyResponse {
+  current: string;
+  floor: number;
+  corridor: NearbyRoom[];
+  nearby: NearbyRoom[];
+}

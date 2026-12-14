@@ -122,6 +122,23 @@ export const OVERLAY_FADE_MS = 180;
             } @else {
               <p class="schedule-overlay__empty">No hay horarios registrados para este salón.</p>
             }
+
+            @if (nearby().length) {
+              <div class="schedule-nearby">
+                <p class="schedule-nearby__label">También en este pasillo:</p>
+                <div class="schedule-nearby__chips" role="list">
+                  @for (room of nearby(); track room.pattern_marker_id) {
+                    <button
+                      class="schedule-nearby__chip"
+                      type="button"
+                      role="listitem"
+                      [attr.aria-label]="'Ver horario de ' + room.name"
+                      (click)="loadNearby(room.pattern_marker_id)"
+                    >{{room.name}}</button>
+                  }
+                </div>
+              </div>
+            }
           </ion-card-content>
         </ion-card>
 
@@ -536,6 +553,38 @@ export const OVERLAY_FADE_MS = 180;
         max-height: 27dvh;
       }
     }
+
+    .schedule-nearby {
+      padding-top: 12px;
+    }
+
+    .schedule-nearby__label {
+      color: var(--ion-color-primary, #3880ff);
+      font-size: 13px;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .schedule-nearby__chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .schedule-nearby__chip {
+      background: rgba(255, 255, 255, 0.15);
+      color: white;
+      border: none;
+      border-radius: 16px;
+      padding: 6px 14px;
+      font-size: 14px;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+
+    .schedule-nearby__chip:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
   `],
 })
 export class ScheduleOverlayComponent {
@@ -554,6 +603,7 @@ export class ScheduleOverlayComponent {
   protected readonly loading = this.arService.loading;
   protected readonly error = this.arService.error;
   protected readonly pinned = this.arService.pinnedSchedule;
+  protected readonly nearby = this.arService.nearbyRooms;
 
   protected readonly selectedEntry = signal<ScheduleEntry | null>(null);
 
@@ -567,5 +617,10 @@ export class ScheduleOverlayComponent {
 
   protected dismiss(): void {
     this.arService.dismissSchedule();
+  }
+
+  protected loadNearby(patternMarkerId: string): void {
+    const salonId = patternMarkerId.replace('pattern-', '');
+    this.arService.markerFound(salonId);
   }
 }

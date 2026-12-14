@@ -2,7 +2,7 @@ import { WritableSignal, signal } from '@angular/core';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 
-import { RoomSchedule } from '../../models/schedule.model';
+import { NearbyRoom, RoomSchedule } from '../../models/schedule.model';
 import { ArService } from '../../services/ar.service';
 import { OVERLAY_FADE_MS, ScheduleOverlayComponent } from './schedule-overlay.component';
 
@@ -43,14 +43,18 @@ describe('ScheduleOverlayComponent', () => {
   let pinnedSchedule: WritableSignal<RoomSchedule | null>;
   let loading: WritableSignal<boolean>;
   let error: WritableSignal<string | null>;
+  let nearbyRooms: WritableSignal<NearbyRoom[]>;
   let dismissSpy: jasmine.Spy;
+  let markerFoundSpy: jasmine.Spy;
 
   beforeEach(async () => {
     currentSchedule = signal(null);
     pinnedSchedule = signal(null);
     loading = signal(false);
     error = signal(null);
+    nearbyRooms = signal([]);
     dismissSpy = jasmine.createSpy('dismissSchedule');
+    markerFoundSpy = jasmine.createSpy('markerFound');
 
     await TestBed.configureTestingModule({
       imports: [ScheduleOverlayComponent],
@@ -63,7 +67,9 @@ describe('ScheduleOverlayComponent', () => {
             pinnedSchedule,
             loading,
             error,
+            nearbyRooms,
             dismissSchedule: dismissSpy,
+            markerFound: markerFoundSpy,
           },
         },
       ],
@@ -268,5 +274,46 @@ describe('ScheduleOverlayComponent', () => {
     closeBtn.click();
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.detail-panel')).toBeNull();
+  });
+
+  // ── PBI-22: salones cercanos ──────────────────────────────────────────────
+
+  it('muestra la sección "También en este pasillo:" cuando nearbyRooms tiene datos', () => {
+    currentSchedule.set(roomSchedule);
+    nearbyRooms.set([
+      { pattern_marker_id: 'pattern-102', name: 'Salón 102', position: 2 },
+      { pattern_marker_id: 'pattern-103', name: 'Salón 103', position: 3 },
+    ]);
+    fixture.detectChanges();
+
+    const label = fixture.nativeElement.querySelector('.schedule-nearby__label') as HTMLElement;
+    expect(label).not.toBeNull();
+    expect(label.textContent).toContain('También en este pasillo:');
+  });
+
+  it('los chips tienen el aria-label correcto', () => {
+    currentSchedule.set(roomSchedule);
+    nearbyRooms.set([
+      { pattern_marker_id: 'pattern-103', name: 'Salón 103', position: 3 },
+    ]);
+    fixture.detectChanges();
+
+    const chip = fixture.nativeElement.querySelector('.schedule-nearby__chip') as HTMLButtonElement;
+    expect(chip).not.toBeNull();
+    expect(chip.getAttribute('aria-label')).toBe('Ver horario de Salón 103');
+  });
+
+  it('click en un chip llama markerFound con el id numérico correcto', () => {
+    currentSchedule.set(roomSchedule);
+    nearbyRooms.set([
+      { pattern_marker_id: 'pattern-203', name: 'Salón 203', position: 3 },
+    ]);
+    fixture.detectChanges();
+
+    const chip = fixture.nativeElement.querySelector('.schedule-nearby__chip') as HTMLButtonElement;
+    chip.click();
+    fixture.detectChanges();
+
+    expect(markerFoundSpy).toHaveBeenCalledWith('203');
   });
 });
