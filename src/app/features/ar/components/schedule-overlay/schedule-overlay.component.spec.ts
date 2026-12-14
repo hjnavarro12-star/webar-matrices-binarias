@@ -23,6 +23,9 @@ describe('ScheduleOverlayComponent', () => {
         end_time: '09:00',
         subject: 'Cálculo I',
         teacher: 'Prof. García',
+        teacher_email: 'garcia@unipacifico.edu.co',
+        group_name: 'Grupo A',
+        credits: 3,
       },
       {
         day: 'miercoles',
@@ -30,6 +33,7 @@ describe('ScheduleOverlayComponent', () => {
         end_time: '12:00',
         subject: 'Física II',
         teacher: 'Prof. Martínez',
+        // sin email, grupo ni créditos — para probar el caso vacío
       },
     ],
   };
@@ -215,5 +219,54 @@ describe('ScheduleOverlayComponent', () => {
     fixture.detectChanges();
 
     expect(dismissSpy).toHaveBeenCalledTimes(1);
+  });
+
+  // ── PBI-21: filas tocables y panel de detalle ────────────────────────────
+
+  it('las filas del tbody tienen role="button" y tabindex="0"', () => {
+    currentSchedule.set(roomSchedule);
+    fixture.detectChanges();
+    const rows = fixture.nativeElement.querySelectorAll('tbody tr');
+    rows.forEach((row: HTMLElement) => {
+      expect(row.getAttribute('role')).toBe('button');
+      expect(row.getAttribute('tabindex')).toBe('0');
+    });
+  });
+
+  it('click en fila abre el panel de detalle con los campos correctos', () => {
+    currentSchedule.set(roomSchedule);
+    fixture.detectChanges();
+    const rows = fixture.nativeElement.querySelectorAll('tbody tr');
+    (rows[0] as HTMLElement).click();
+    fixture.detectChanges();
+    const panel = fixture.nativeElement.querySelector('.detail-panel') as HTMLElement;
+    expect(panel).not.toBeNull();
+    expect(panel.textContent).toContain('Cálculo I');
+    expect(panel.textContent).toContain('Prof. García');
+    expect(panel.textContent).toContain('garcia@unipacifico.edu.co');
+    expect(panel.textContent).toContain('Grupo A');
+    expect(panel.textContent).toContain('3');
+  });
+
+  it('muestra "No registrado" para campos vacíos en el detalle', () => {
+    currentSchedule.set(roomSchedule);
+    fixture.detectChanges();
+    const rows = fixture.nativeElement.querySelectorAll('tbody tr');
+    (rows[1] as HTMLElement).click();
+    fixture.detectChanges();
+    const panel = fixture.nativeElement.querySelector('.detail-panel') as HTMLElement;
+    expect(panel.textContent).toContain('No registrado');
+  });
+
+  it('el botón cerrar del panel de detalle cierra el panel', () => {
+    currentSchedule.set(roomSchedule);
+    fixture.detectChanges();
+    const rows = fixture.nativeElement.querySelectorAll('tbody tr');
+    (rows[0] as HTMLElement).click();
+    fixture.detectChanges();
+    const closeBtn = fixture.nativeElement.querySelector('.detail-panel__close') as HTMLButtonElement;
+    closeBtn.click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.detail-panel')).toBeNull();
   });
 });

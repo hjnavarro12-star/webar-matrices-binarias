@@ -1,5 +1,5 @@
 import { animate, style, transition, trigger } from '@angular/animations';
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { IonicModule } from '@ionic/angular';
 
 import { ScheduleEntry } from '../../models/schedule.model';
@@ -102,7 +102,14 @@ export const OVERLAY_FADE_MS = 180;
                   </thead>
                   <tbody>
                     @for (entry of roomSchedule.schedule; track $index) {
-                      <tr>
+                      <tr
+                        role="button"
+                        tabindex="0"
+                        [attr.aria-label]="'Ver detalle de ' + entry.subject"
+                        (click)="showDetail(entry)"
+                        (keydown.enter)="showDetail(entry)"
+                        (keydown.space)="showDetail(entry)"
+                      >
                         <td>{{ dayLabels[entry.day] }}</td>
                         <td>{{ entry.start_time }}–{{ entry.end_time }}</td>
                         <td>{{ entry.subject }}</td>
@@ -117,6 +124,37 @@ export const OVERLAY_FADE_MS = 180;
             }
           </ion-card-content>
         </ion-card>
+
+        @if (selectedEntry(); as detail) {
+          <div
+            class="detail-panel"
+            role="dialog"
+            aria-modal="true"
+            [attr.aria-label]="'Detalle de ' + detail.subject"
+          >
+            <div class="detail-panel__header">
+              <h3 class="detail-panel__title">{{detail.subject}}</h3>
+              <button
+                class="detail-panel__close"
+                type="button"
+                aria-label="Cerrar detalle"
+                (click)="closeDetail()"
+              >✕</button>
+            </div>
+            <dl class="detail-panel__list">
+              <dt>Docente</dt>
+              <dd>{{detail.teacher}}</dd>
+              <dt>Email</dt>
+              <dd>{{detail.teacher_email || 'No registrado'}}</dd>
+              <dt>Grupo</dt>
+              <dd>{{detail.group_name || 'No registrado'}}</dd>
+              <dt>Créditos</dt>
+              <dd>{{detail.credits != null ? detail.credits : 'No registrado'}}</dd>
+              <dt>Horario</dt>
+              <dd>{{dayLabels[detail.day]}} {{detail.start_time}}–{{detail.end_time}}</dd>
+            </dl>
+          </div>
+        }
       </section>
     } @else if (error()) {
       <section @overlayFade class="schedule-overlay schedule-overlay--error" role="alert">
@@ -149,6 +187,7 @@ export const OVERLAY_FADE_MS = 180;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
       font-family: Roboto, sans-serif;
       pointer-events: auto;
+      position: relative;
     }
 
     .schedule-overlay__brand {
@@ -365,6 +404,96 @@ export const OVERLAY_FADE_MS = 180;
       border-bottom: 0;
     }
 
+    tbody tr {
+      cursor: pointer;
+    }
+
+    tbody tr:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .detail-panel {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      background: rgba(5, 22, 31, 0.97);
+      border: 1px solid var(--color-accent);
+      border-radius: 18px;
+      overflow: auto;
+    }
+
+    .detail-panel__header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .detail-panel__title {
+      margin: 0;
+      color: #fff;
+      font-size: clamp(18px, 5vw, 22px);
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .detail-panel__close {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0;
+      color: #d7e5ec;
+      background: transparent;
+      border: none;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .detail-panel__close:hover,
+    .detail-panel__close:focus-visible {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.12);
+      outline: none;
+    }
+
+    .detail-panel__close:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+
+    .detail-panel__list {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 6px 12px;
+      margin: 0;
+      color: #d7e5ec;
+      font-size: 15px;
+      line-height: 1.4;
+    }
+
+    .detail-panel__list dt {
+      color: #9fb8c4;
+      font-size: 13px;
+      font-weight: 600;
+      align-self: start;
+      padding-top: 1px;
+    }
+
+    .detail-panel__list dd {
+      margin: 0;
+      color: #fff;
+      overflow-wrap: anywhere;
+    }
+
     .schedule-overlay__empty {
       padding: 8px 4px 4px;
       color: #e2edf2;
@@ -425,6 +554,16 @@ export class ScheduleOverlayComponent {
   protected readonly loading = this.arService.loading;
   protected readonly error = this.arService.error;
   protected readonly pinned = this.arService.pinnedSchedule;
+
+  protected readonly selectedEntry = signal<ScheduleEntry | null>(null);
+
+  protected showDetail(entry: ScheduleEntry): void {
+    this.selectedEntry.set(entry);
+  }
+
+  protected closeDetail(): void {
+    this.selectedEntry.set(null);
+  }
 
   protected dismiss(): void {
     this.arService.dismissSchedule();

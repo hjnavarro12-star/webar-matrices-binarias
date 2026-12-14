@@ -5,10 +5,13 @@
 
 export interface ScheduleEntry {
   day: 'lunes' | 'martes' | 'miercoles' | 'jueves' | 'viernes' | 'sabado';
-  start_time: string;   // "07:00"
-  end_time: string;     // "09:00"
-  subject: string;      // "Cálculo I"
-  teacher: string;      // "Prof. García"
+  start_time: string;    // "07:00"
+  end_time: string;      // "09:00"
+  subject: string;       // "Cálculo I"
+  teacher: string;       // "Prof. García"
+  teacher_email?: string; // "garcia@unipacifico.edu.co"
+  group_name?: string;   // "Grupo A"
+  credits?: number;      // 3
 }
 
 export interface Room {
