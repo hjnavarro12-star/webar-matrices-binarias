@@ -9,6 +9,7 @@ const cors = require('cors');
 
 const roomsRouter = require('./routes/rooms');
 const downloadsRouter = require('./routes/downloads');
+const nearbyRouter = require('./routes/nearby');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -23,6 +24,7 @@ app.get('/api/health', (req, res) => {
 
 // Rutas
 app.use('/api/rooms', roomsRouter);
+app.use('/api/rooms', nearbyRouter);
 app.use('/api/downloads', downloadsRouter);
 
 app.listen(PORT, () => {
