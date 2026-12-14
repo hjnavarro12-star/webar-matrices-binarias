@@ -5,8 +5,8 @@ const express = require('express');
 const QRCode = require('qrcode');
 
 const router = express.Router();
-const APK_FILE = path.join(__dirname, '..', '..', 'public', 'downloads', 'webar-matrices-binarias-v1.0.apk');
-const APK_ROUTE = '/api/downloads/webar-matrices-binarias-v1.0.apk';
+const APK_FILE = path.join(__dirname, '..', '..', 'public', 'downloads', 'webar-matrices-binarias-v1.1.apk');
+const APK_ROUTE = '/api/downloads/webar-matrices-binarias-v1.1.apk';
 const PUBLIC_BASE_URL = (process.env.PUBLIC_BASE_URL || 'https://webar-matrices-binarias-production.up.railway.app')
   .replace(/\/$/, '');
 const DOWNLOAD_URL = `${PUBLIC_BASE_URL}${APK_ROUTE}`;
@@ -17,8 +17,8 @@ const SHA256 = fs.existsSync(APK_FILE)
 router.get('/', (req, res) => {
   res.json({
     name: 'WebAR: matrices binarias',
-    versionName: '1.0',
-    versionCode: 7,
+    versionName: '1.1',
+    versionCode: 8,
     apk: APK_ROUTE,
     downloadUrl: DOWNLOAD_URL,
     qr: '/api/downloads/qr',
@@ -51,13 +51,13 @@ router.get('/qr', async (req, res) => {
   }
 });
 
-router.get('/webar-matrices-binarias-v1.0.apk', (req, res) => {
+router.get('/webar-matrices-binarias-v1.1.apk', (req, res) => {
   if (!fs.existsSync(APK_FILE)) {
     return res.status(404).json({ error: 'El APK no está disponible.' });
   }
 
   res.set('Cache-Control', 'public, max-age=3600');
-  return res.download(APK_FILE, 'webar-matrices-binarias-v1.0.apk');
+  return res.download(APK_FILE, 'webar-matrices-binarias-v1.1.apk');
 });
 
 module.exports = router;
